@@ -1,0 +1,46 @@
+# yazi — gerenciador de arquivos no terminal (teclas do vim). Config dos dotfiles (~/.config/yazi).
+# O resto vem do padrao do yazi; aqui so o que muda. Atalhos extras em keymap.toml, cores em theme.toml.
+# Resumo de teclas: arch/YAZI.md
+
+[mgr]
+ratio          = [ 1, 3, 4 ]       # mais espaco para o preview
+sort_by        = "natural"
+sort_dir_first = true
+linemode       = "size"            # tamanho ao lado do nome (m + s/m/p/n troca)
+show_hidden    = false             # `.` alterna ocultos
+show_symlink   = true
+
+[preview]
+max_width  = 1200
+max_height = 1600
+
+[opener]
+# Abrir como EDITOR no nvim (bloqueia o yazi ate fechar) e demais apps
+edit = [
+  { run = 'nvim %s', desc = "nvim", for = "unix", block = true },
+  { run = 'code %s', desc = "VS Code", for = "unix", orphan = true },
+]
+# Descompactar numa pasta com o nome do arquivo (nao espalha arquivos soltos)
+extract = [
+  { run = '"$HOME/.config/yazi/scripts/extract.sh" %s', desc = "Extrair em pasta", for = "unix", block = true },
+]
+# "O" (abrir interativo) lista tambem estes
+browser = [
+  { run = 'zen-browser %s', desc = "Zen Browser", for = "unix", orphan = true },
+]
+viewer = [
+  { run = 'qimgv %s',  desc = "qimgv",  for = "unix", orphan = true },
+  { run = 'gimp %s',   desc = "GIMP",   for = "unix", orphan = true },
+]
+player = [
+  { run = 'mpv %s', desc = "mpv", for = "unix", orphan = true },
+  { run = 'vlc %s', desc = "VLC", for = "unix", orphan = true },
+]
+
+[open]
+prepend_rules = [
+  { mime = "image/*",           use = [ "open", "viewer", "reveal" ] },
+  { mime = "{audio,video}/*",   use = [ "play", "player", "reveal" ] },
+  { mime = "text/html",         use = [ "browser", "edit", "reveal" ] },
+  { mime = "application/pdf",   use = [ "open", "browser", "reveal" ] },
+]

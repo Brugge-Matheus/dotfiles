@@ -1,0 +1,16 @@
+# Atalhos extras (somam ao padrao do yazi). Padrao util: y copiar · x recortar · p colar · d lixeira · D apagar de vez ·
+# a criar · r renomear · . ocultos · o/Enter abrir · O abrir com (lista) · s buscar nome · S buscar conteudo · z fzf · ? ajuda
+[[mgr.prepend_keymap]]
+on   = "C"
+run  = "shell '$HOME/.config/yazi/scripts/compress.sh %s' --orphan"
+desc = "Compactar selecionados (zip, tar.gz, tar.zst, tar.xz, 7z)"
+
+[[mgr.prepend_keymap]]
+on   = "E"
+run  = "shell '$HOME/.config/yazi/scripts/extract.sh %s' --block"
+desc = "Descompactar numa pasta"
+
+[[mgr.prepend_keymap]]
+on   = "W"
+run  = "shell '$HOME/.config/yazi/scripts/openwith.sh %s1' --orphan"
+desc = "Abrir com qualquer app (rofi)"

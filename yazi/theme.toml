@@ -1,0 +1,50 @@
+# Tema "Terminal Refinado" (ver arch/THEME.md): preto, off-white, acento ambar.
+[mgr]
+cwd = { fg = "#d6a84a" }
+hovered         = { bg = "#30303a", fg = "#eac884" }
+preview_hovered = { bg = "#30303a" }
+find_keyword  = { fg = "#eac884", bold = true }
+find_position = { fg = "#d6a84a" }
+marker_selected = { fg = "#7ba96a", bg = "#7ba96a" }
+marker_copied   = { fg = "#7d93a8", bg = "#7d93a8" }
+marker_cut      = { fg = "#c87067", bg = "#c87067" }
+border_style = { fg = "#22222a" }
+
+[tabs]
+active   = { fg = "#0b0b0c", bg = "#d6a84a", bold = true }
+inactive = { fg = "#8a8a8f", bg = "#16161a" }
+
+[mode]
+normal_main = { fg = "#0b0b0c", bg = "#d6a84a", bold = true }
+normal_alt  = { fg = "#d6a84a", bg = "#16161a" }
+select_main = { fg = "#0b0b0c", bg = "#7ba96a", bold = true }
+select_alt  = { fg = "#7ba96a", bg = "#16161a" }
+unset_main  = { fg = "#0b0b0c", bg = "#c87067", bold = true }
+unset_alt   = { fg = "#c87067", bg = "#16161a" }
+
+[status]
+separator_open  = ""
+separator_close = ""
+overall = { bg = "#101012" }
+progress_label  = { fg = "#e7e7e6", bold = true }
+progress_normal = { fg = "#d6a84a", bg = "#22222a" }
+progress_error  = { fg = "#c87067", bg = "#22222a" }
+perm_type  = { fg = "#7d93a8" }
+perm_read  = { fg = "#eac884" }
+perm_write = { fg = "#c87067" }
+perm_exec  = { fg = "#7ba96a" }
+
+[input]
+border   = { fg = "#d6a84a" }
+selected = { reversed = true }
+
+[filetype]
+rules = [
+  { url = "*/", fg = "#9bb0c4", bold = true },
+  { mime = "image/*", fg = "#a8869f" },
+  { mime = "{audio,video}/*", fg = "#98c2bd" },
+  { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*}", fg = "#c87067" },
+  { url = "*", is = "orphan", fg = "#c87067" },
+  { url = "*", is = "exec", fg = "#7ba96a" },
+  { url = "*", fg = "#e7e7e6" },
+]

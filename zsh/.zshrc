@@ -32,6 +32,14 @@ alias la='ls -A'
 alias l='ls -CF'
 alias c='clear'
 
+# yazi: `y` abre o gerenciador e, ao sair com q, o shell entra na pasta onde voce parou (Q sai sem mudar de pasta)
+y() {
+  local tmp="$(mktemp -t yazi-cwd.XXXXXX)" cwd
+  yazi "$@" --cwd-file="$tmp"
+  if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then builtin cd -- "$cwd"; fi
+  rm -f -- "$tmp"
+}
+
 # --- DESENVOLVIMENTO ---
 
 # Ruby on Rails

@@ -762,6 +762,7 @@ done
 
 # Neovim
 safe_link "$DOTFILES_DIR/nvim"                   "$HOME/.config/nvim"
+safe_link "$DOTFILES_DIR/yazi"                   "$HOME/.config/yazi"     # yazi: config + scripts
 safe_link "$DOTFILES_DIR/clangd"                 "$HOME/.config/clangd"   # clangd: C23 por padrao nos .c
 
 # Git

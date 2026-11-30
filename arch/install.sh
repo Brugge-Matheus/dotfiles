@@ -77,6 +77,7 @@ mkdir -p "$HOME/.config/qt6ct/colors"
 safe_link "$DOTFILES_DIR/qt6ct/colors/brugge.conf" "$HOME/.config/qt6ct/colors/brugge.conf"  # paleta Qt
 safe_link "$DOTFILES_DIR/qt6ct/qt6ct.conf" "$HOME/.config/qt6ct/qt6ct.conf"
 safe_link "$DOTFILES_DIR/fuzzel/powermenu.ini" "$HOME/.config/fuzzel/powermenu.ini"
+safe_link "$DOTFILES_DIR/yazi"               "$HOME/.config/yazi"   # gerenciador de arquivos no terminal (yazi.toml/keymap/theme + scripts)
 safe_link "$DOTFILES_DIR/rofi"               "$HOME/.config/rofi"   # launcher (config.rasi + temas de cor)
 safe_link "$DOTFILES_DIR/mpv/mpv.conf"       "$HOME/.config/mpv/mpv.conf"     # player (hwdec VA-API + tema ayu)
 safe_link "$DOTFILES_DIR/mpv/input.conf"     "$HOME/.config/mpv/input.conf"   # atalhos extras do mpv
