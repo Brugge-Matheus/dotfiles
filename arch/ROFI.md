@@ -161,9 +161,9 @@ O `rofi-translate.sh` é um exemplo completo e comentado — use como molde. Dep
 
 ## 🔧 Alternar modos DENTRO do rofi
 No launcher principal (`SUPER + Espaço`) as abas do rodapé alternam entre
-**Apps / Arquivos / Comandos / Janelas / Calculadora / Tradutor**:
+**Apps / Arquivos / Comandos / Janelas / Calculadora / Tradutor / Clipboard**:
 
-- **`Tab`** → próximo modo · **`Shift + Tab`** → modo anterior (circular: Apps → Arquivos → Comandos → Janelas → Calculadora → Tradutor → Apps)
+- **`Tab`** → próximo modo · **`Shift + Tab`** → modo anterior (circular: Apps → Arquivos → Comandos → Janelas → Calculadora → Tradutor → Clipboard → Apps)
 - também valem `Ctrl + Tab` / `Ctrl + Shift + Tab` e `Shift + ←/→`
 - ou **clique nas abas** no rodapé
 - Para andar **pela lista** use as `↑ ↓`, `Ctrl + j / k` ou `Ctrl + n / p` (o Tab não anda mais pela lista)
@@ -177,6 +177,7 @@ As 6 abas, da esquerda para a direita (ícones no rodapé):
 | **Comandos** | `cmds` (`rofi/scripts/rofi-cmds.sh`) | paleta de ações do sistema + executa qualquer comando (ver abaixo); **substitui o `run` nativo**, que listava ~3.700 executáveis |
 | **Janelas** | `win` (`rofi/scripts/rofi-windows.sh`) | janelas abertas com **ícone, app, PID, memória, workspace e estado**; `Enter` foca; `kill`/`term`/`close` por texto (ver abaixo). **Substitui o `window` nativo** |
 | **Calculadora** | `calcd` | calculadora dev (variáveis, `qalc`) com **histórico** salvo; `>clear` limpa |
+| **Clipboard** | `clip` | histórico do `cliphist` (texto e imagens, com miniatura); `Enter` copia o item de volta (Ctrl+V cola); `>clear` + `Ctrl+Enter` apaga tudo; `>del texto` apaga os itens que contêm o texto |
 | **Tradutor** | `trans` | PT⇄EN com **histórico** salvo (precisa de internet para traduzir); `>clear` limpa |
 
 ### 🔊 Mixer de volume por programa — `SUPER + M`

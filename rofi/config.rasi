@@ -12,8 +12,8 @@
 
 configuration {
     /* Modos das ABAS (Tab / Shift+Tab alternam): Apps, Arquivos, Comandos (script proprio, no lugar do `run`
-     * nativo que listava ~3.700 executaveis), Janelas (script proprio: PID, icone e kill, no lugar do `window` nativo), Calculadora e Tradutor (scripts em rofi/scripts/). */
-    modes:                       "drun,file-browser-extended,cmds:~/.config/rofi/scripts/rofi-cmds.sh,win:~/.config/rofi/scripts/rofi-windows.sh,calcd:~/.config/rofi/scripts/rofi-calc-dev.sh,trans:~/.config/rofi/scripts/rofi-translate.sh";
+     * nativo que listava ~3.700 executaveis), Janelas (script proprio: PID, icone e kill, no lugar do `window` nativo), Calculadora, Tradutor e Area de transferencia (scripts em rofi/scripts/). */
+    modes:                       "drun,file-browser-extended,cmds:~/.config/rofi/scripts/rofi-cmds.sh,win:~/.config/rofi/scripts/rofi-windows.sh,calcd:~/.config/rofi/scripts/rofi-calc-dev.sh,trans:~/.config/rofi/scripts/rofi-translate.sh,clip:~/.config/rofi/scripts/rofi-clip.sh";
     font:                        "JetBrainsMono Nerd Font 11";
     show-icons:                  true;
     icon-theme:                  "Papirus-Dark";
@@ -25,6 +25,7 @@ configuration {
     display-win:                 "";
     display-calcd:               "";
     display-trans:               "";
+    display-clip:                "";
     terminal:                    "ghostty";
     hover-select:                true;
 
@@ -46,6 +47,17 @@ configuration {
     kb-mode-previous:          "ISO_Left_Tab,Shift+Left,Control+ISO_Left_Tab";
     kb-element-next:           "";
     kb-element-prev:           "";
+    /* navegacao estilo vim (sem modos: a busca continua ativa): Ctrl+j/k desce/sobe, Ctrl+d/u pula de pagina.
+     * Ctrl+j saiu do "aceitar" (Enter continua). */
+    kb-accept-entry:           "Return,KP_Enter,Control+m";
+    kb-row-down:               "Down,Control+n,Control+j";
+    kb-row-up:                 "Up,Control+p,Control+k";
+    kb-page-next:              "Page_Down,Control+d";
+    kb-page-prev:              "Page_Up,Control+u";
+    kb-remove-to-eol:          "";
+    kb-remove-to-sol:          "";
+    kb-remove-char-forward:    "Delete";
+    kb-remove-char-back:       "BackSpace,Shift+BackSpace,Control+h";
 }
 
 /* As cores (bg, fg, accent, sel, ...) vem do @import la em cima. */
