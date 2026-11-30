@@ -18,6 +18,7 @@
 | `SUPER + SHIFT + Space` | Alternar janela flutuante | ✅ |
 | `SUPER + P` | Pseudo-tile (dwindle) | ✅ |
 | `SUPER + J` | Alternar direção do split (dwindle) | ✅ |
+| `SUPER + SHIFT + setas` | Mover a janela ativa na direção (encaixa ao lado / em cima / embaixo do vizinho) | ✅ |
 | `SUPER + ← ↑ ↓ →` | Mover foco entre janelas | ✅ |
 | `SUPER + LMB` (arrastar) | Mover janela | ✅ |
 | `SUPER + RMB` (arrastar) | Redimensionar janela | ✅ |
@@ -65,6 +66,7 @@ Script: [`hypr/scripts/pip.sh`](../hypr/scripts/pip.sh).
 | `SUPER + =` | Calculadora dev (variáveis de sessão, round(), qalc; Ctrl+Del apaga) | ✅ |
 | `SUPER + T` | Tradutor (rofi + translate-shell: PT↔EN, copia) | ✅ |
 | `SUPER + SHIFT + E` | Navegar arquivos pelo teclado (rofi-file-browser) | ✅ |
+| `SUPER + Y` | Yazi (gerenciador de arquivos no terminal; teclas em `arch/YAZI.md`) | ✅ |
 | `SUPER + M` | Mixer de volume por programa (`←/→` ±5%, `Enter` silencia) | ✅ |
 | `SUPER + ,` | Painel de configurações (settings-menu) | ✅ |
 

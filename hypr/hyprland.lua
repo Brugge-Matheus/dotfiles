@@ -42,7 +42,7 @@ pcall(dofile, os.getenv("HOME") .. "/.config/hypr/monitors.lua")
 
 -- Set programs that you use
 local terminal    = "ghostty"
-local fileManager = "thunar"   -- GUI; yazi (terminal) disponivel via `yazi` no ghostty
+local fileManager = "thunar"   -- GUI (SUPER+E); yazi (terminal) em SUPER+Y ou `y` no shell
 local menu        = "rofi -show drun -matching-negate-char '>'"   -- ">" nao filtra a lista (comandos com >; ver rofi/config.rasi)
 
 
@@ -445,6 +445,7 @@ hl.bind(mainMod .. " + equal",     hl.dsp.exec_cmd("~/.config/rofi/scripts/rofi-
 hl.bind(mainMod .. " + T",         hl.dsp.exec_cmd("~/.config/rofi/scripts/rofi-ext.sh trans"))  -- tradutor (EN/PT)
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("~/.config/rofi/scripts/rofi-ext.sh files"))  -- navegar arquivos
 hl.bind(mainMod .. " + M",         hl.dsp.exec_cmd("~/.config/rofi/scripts/rofi-ext.sh mixer"))  -- mixer de volume por programa
+hl.bind(mainMod .. " + Y",         hl.dsp.exec_cmd(terminal .. " -e yazi"))                       -- gerenciador de arquivos no terminal (yazi)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
@@ -473,6 +474,13 @@ hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+
+-- Move a janela ativa na direcao da seta (dwindle: encaixa em cima/embaixo/ao lado do vizinho).
+-- Ex.: duas janelas lado a lado -> SUPER+SHIFT+seta pra baixo/cima empilha a ativa sobre a outra.
+-- SUPER+J (togglesplit) troca o par entre lado a lado <-> um em cima do outro.
+for key, dir in pairs({ left = "left", right = "right", up = "up", down = "down" }) do
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = dir }))
+end
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
