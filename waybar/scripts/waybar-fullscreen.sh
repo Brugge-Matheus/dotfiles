@@ -68,6 +68,7 @@ MAIN_CONFIG = f"{HOME}/.config/waybar/config.jsonc"
 STYLE       = f"{HOME}/.config/waybar/style.css"
 
 REVEAL_AT  = 2     # cursor a <= 2px do topo do monitor -> revela a barra dele
+BAR_H      = 34    # altura da barra (32px) + folga: clique ate aqui conta como clique NA barra
 HIDE_BELOW = 40    # cursor a >= 40px do topo -> esconde (histerese > altura da barra)
 POLL       = 0.10  # polling do cursor enquanto algum monitor estiver em fullscreen
 SETTLE     = 0.25  # apos um toggle, espera propagar antes da proxima leitura
@@ -126,7 +127,10 @@ def poll_inputs(mons, c, fs_by_mon):
         for m in mons:
             ry = rel_y(m, c)
             name = m["name"]
-            if ry is not None and fs_by_mon.get(name) and ry < HIDE_BELOW:
+            # So fixa se a barra JA ESTAVA visivel (revelada ao encostar no topo) e o clique caiu em cima dela (32px).
+            # Antes valia qualquer clique a <40px do topo: clicar "perto" com a barra escondida a abria sozinha e
+            # ela so fechava no clique seguinte.
+            if ry is not None and fs_by_mon.get(name) and is_visible(m) and ry < BAR_H:
                 pinned[name] = True        # clicou na barra: o que abrir (menu) fica protegido
             else:
                 pinned.pop(name, None)     # clicou fora da barra / noutro monitor: menu fechou
