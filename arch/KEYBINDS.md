@@ -67,6 +67,7 @@ Script: [`hypr/scripts/pip.sh`](../hypr/scripts/pip.sh).
 | `SUPER + T` | Tradutor (rofi + translate-shell: PT↔EN, copia) | ✅ |
 | `SUPER + SHIFT + E` | Navegar arquivos pelo teclado (rofi-file-browser) | ✅ |
 | `SUPER + Y` | Yazi (gerenciador de arquivos no terminal; teclas em `arch/YAZI.md`) | ✅ |
+| `SUPER + SHIFT + M` | Espelhar o notebook (eDP-1) no HDMI e desfazer (temporário; `SUPER+SHIFT+R` também desfaz) | ✅ |
 | `SUPER + M` | Mixer de volume por programa (`←/→` ±5%, `Enter` silencia) | ✅ |
 | `SUPER + ,` | Painel de configurações (settings-menu) | ✅ |
 

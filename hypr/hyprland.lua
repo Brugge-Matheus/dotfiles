@@ -86,19 +86,13 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("swaync")
     -- Gerenciador de inatividade (dim/lock/dpms)
     hl.exec_cmd("hypridle")
+    hl.exec_cmd("systemctl --user start wallpaper-watch.service")   -- reaplica o wallpaper apos suspensao/monitores (hypr/wallpaper-watch.service)
     -- Historico de clipboard (cliphist grava texto e imagens copiados)
     hl.exec_cmd("wl-paste --type text  --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)
 
--- Monitor conectado a QUENTE (hotplug): a waybar-por-monitor ja reage sozinha
--- (o waybar-fullscreen.sh escuta o socket de eventos), mas o WALLPAPER nao —
--- sem isto o monitor recem-plugado fica SEM papel de parede (aparencia de
--- "Hyprland cru"). Aqui restauramos o wallpaper quando um monitor e adicionado.
-hl.on("monitor.added", function()
-    hl.exec_cmd("~/.config/waybar/scripts/wallpaper-restore.sh")
-end)
-
+-- Wallpaper apos hotplug/reload/suspensao: cuidado pelo daemon hypr/wallpaper-watch.service (escuta o socket de eventos).
 
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
@@ -445,6 +439,7 @@ hl.bind(mainMod .. " + equal",     hl.dsp.exec_cmd("~/.config/rofi/scripts/rofi-
 hl.bind(mainMod .. " + T",         hl.dsp.exec_cmd("~/.config/rofi/scripts/rofi-ext.sh trans"))  -- tradutor (EN/PT)
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("~/.config/rofi/scripts/rofi-ext.sh files"))  -- navegar arquivos
 hl.bind(mainMod .. " + M",         hl.dsp.exec_cmd("~/.config/rofi/scripts/rofi-ext.sh mixer"))  -- mixer de volume por programa
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/hypr/scripts/monitors-mirror.sh"))  -- espelhar eDP-1 no HDMI (liga/desliga)
 hl.bind(mainMod .. " + Y",         hl.dsp.exec_cmd(terminal .. " -e yazi"))                       -- gerenciador de arquivos no terminal (yazi)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
@@ -564,6 +559,15 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
+-- Wallpaper (awww-daemon): SEM animacao de layer. O fade-in de layer (layersIn) deixava a superficie do
+-- wallpaper presa em alpha 0 quando ela era criada durante o re-modeset do monitor (suspensao/hotplug/nwg-displays)
+-- -> aparecia o fundo cru ("Hyprland padrao") naquele monitor mesmo com o awww dizendo que exibia a imagem.
+hl.layer_rule({
+    name    = "awww-no-anim",
+    match   = { namespace = "^awww-daemon$" },
+    no_anim = true,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({

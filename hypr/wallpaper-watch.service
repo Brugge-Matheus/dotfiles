@@ -1,0 +1,9 @@
+[Unit]
+Description=Reaplica o wallpaper (awww) apos suspensao e mudanca de monitores
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.config/waybar/scripts/wallpaper-watch.sh
+Restart=always
+RestartSec=2
