@@ -166,9 +166,9 @@ No launcher principal (`SUPER + Espaço`) as abas do rodapé alternam entre
 - **`Tab`** → próximo modo · **`Shift + Tab`** → modo anterior (circular: Apps → Arquivos → Comandos → Janelas → Calculadora → Tradutor → Clipboard → Apps)
 - também valem `Ctrl + Tab` / `Ctrl + Shift + Tab` e `Shift + ←/→`
 - ou **clique nas abas** no rodapé
-- Para andar **pela lista** use as `↑ ↓`, `Ctrl + j / k` ou `Ctrl + n / p` (o Tab não anda mais pela lista)
+- Para andar **pela lista** use as `↑ ↓`, `Ctrl + j / k`, `Ctrl + n / p` (e `Ctrl + d / u` pulam meia página, como no vim; o Tab não anda mais pela lista). No rofi não há modo normal: `j`/`k` continuam digitando na busca. Efeito colateral em `rofi/config.rasi`: `Ctrl+j` não aceita mais (só `Enter`), e `Ctrl+k`/`Ctrl+u` deixaram de apagar até o fim/começo da linha e `Ctrl+d` de apagar à frente (use `Delete`)
 
-As 6 abas, da esquerda para a direita (ícones no rodapé):
+As 7 abas, da esquerda para a direita (ícones no rodapé):
 
 | Aba | Modo | O que faz |
 |---|---|---|

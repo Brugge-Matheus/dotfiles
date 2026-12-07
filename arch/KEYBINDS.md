@@ -62,7 +62,7 @@ Script: [`hypr/scripts/pip.sh`](../hypr/scripts/pip.sh).
 |---|---|---|
 | `SUPER + Q` | Terminal (ghostty) | ✅ |
 | `SUPER + E` | Gerenciador de arquivos (thunar) | ✅ |
-| `SUPER + Espaço` | Launcher (rofi): 6 abas — Apps · Arquivos · Comandos · Janelas · Calculadora · Tradutor. **`Tab` / `Shift+Tab`** trocam de aba; `↑ ↓` andam pela lista; **`>comando` + `Ctrl+Enter`** executa em qualquer aba (ver `ROFI.md`) | ✅ |
+| `SUPER + Espaço` | Launcher (rofi): 7 abas — Apps · Arquivos · Comandos · Janelas · Calculadora · Tradutor · Clipboard. **`Tab` / `Shift+Tab`** trocam de aba; `↑ ↓` andam pela lista; **`>comando` + `Ctrl+Enter`** executa em qualquer aba (ver `ROFI.md`) | ✅ |
 | `SUPER + =` | Calculadora dev (variáveis de sessão, round(), qalc; Ctrl+Del apaga) | ✅ |
 | `SUPER + T` | Tradutor (rofi + translate-shell: PT↔EN, copia) | ✅ |
 | `SUPER + SHIFT + E` | Navegar arquivos pelo teclado (rofi-file-browser) | ✅ |
@@ -108,6 +108,7 @@ Script: [`hypr/scripts/pip.sh`](../hypr/scripts/pip.sh).
 > Wallpapers lidos de `~/Pictures/Wallpapers`. O `SUPER + W` pergunta primeiro
 > **onde** aplicar (Ambos os monitores / eDP-1 / HDMI-A-1) e depois a imagem.
 > Aleatório em todos: `~/.config/waybar/scripts/wallpaper.sh random`.
+> Depois de suspender, plugar o HDMI ou mexer nos monitores, o wallpaper é reaplicado sozinho pelo serviço `wallpaper-watch` (ver `arch/README.md`); à mão: `~/.config/waybar/scripts/wallpaper-restore.sh --fresh`.
 
 ## 🖱️ Cliques na Waybar
 

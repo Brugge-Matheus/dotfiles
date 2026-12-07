@@ -114,11 +114,11 @@ for mon,v in json.load(sys.stdin).items():
     echo "-- hyprlock (so leitura; nunca reiniciado)"; for p in $(pgrep -x hyprlock); do proc_line "$p"; done; pgrep -x hyprlock >/dev/null || echo "  (nao esta rodando = tela destravada)"
 
     echo; echo "## Servicos systemd --user"
-    for u in waybar-fullscreen waybar-ws-watch hyprlock-cover hyprpolkitagent xdg-desktop-portal xdg-desktop-portal-hyprland; do
+    for u in waybar-fullscreen waybar-ws-watch wallpaper-watch hyprlock-cover hyprpolkitagent xdg-desktop-portal xdg-desktop-portal-hyprland; do
       systemctl --user show "$u.service" -p ActiveState -p SubState -p MainPID -p NRestarts -p Result -p ActiveEnterTimestamp 2>/dev/null | tr '\n' ' '; echo " <- $u"
     done
     echo "-- falhos:"; systemctl --user --failed --no-legend 2>&1 | sed 's/^/  /'
-    for u in waybar-fullscreen waybar-ws-watch; do
+    for u in waybar-fullscreen waybar-ws-watch wallpaper-watch; do
       echo "-- journal $u (ultimas 40 linhas)"; journalctl --user -u "$u.service" --no-pager -n 60 2>&1 | grep -E '^[a-zç]{3} [0-9]{1,2} [0-9:]{8} ' | tail -40 | cut -c1-200 | sed 's/^/  /'
     done
 
@@ -188,8 +188,8 @@ restart_clipboard() {
   else bad "clipboard" "watchers=$(pgrep -fc '^wl-paste --type') historico $before -> $after"; fi
 }
 restart_wallpaper() {
-  pkill -x awww-daemon; wait_for 3 sh -c '! pgrep -x awww-daemon' || pkill -KILL -x awww-daemon
-  "$HOME/.config/waybar/scripts/wallpaper-restore.sh" >/dev/null 2>&1
+  systemctl --user restart wallpaper-watch.service    # vigia (suspensao/hotplug/saude das camadas)
+  "$HOME/.config/waybar/scripts/wallpaper-restore.sh" --fresh >/dev/null 2>&1   # daemon novo + wallpaper por monitor do cache
   wait_for 6 sh -c 'awww query | grep -q "image:"' && ok "wallpaper (restaurado do cache por monitor)" || bad "wallpaper" "awww nao restaurou a imagem"
 }
 restart_wsbuttons() {

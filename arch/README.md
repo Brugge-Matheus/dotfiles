@@ -89,7 +89,8 @@ sudo reboot
 arch/
 ├── README.md                  # este arquivo
 ├── KEYBINDS.md                # todos os atalhos do Hyprland
-├── ROFI.md                    # launcher rofi: tema + extensoes (calc, tradutor, files)
+├── ROFI.md                    # launcher rofi: tema + extensoes (calc, tradutor, clipboard, files, mixer)
+├── YAZI.md                    # yazi (gerenciador de arquivos no terminal): teclas e scripts
 ├── install.sh                 # orquestrador de usuário (AUR + symlinks + serviços)
 ├── install/
 │   ├── 01-foundation.sh       # drivers + NVIDIA offload + initramfs (sudo)
@@ -105,7 +106,10 @@ arch/
 └── scripts/                   # gen-default-wallpaper.py, thunar-minimal.sh
 
 hypr/   → hyprland.lua, hyprlock.conf, hypridle.conf  (symlinks p/ ~/.config/hypr/)
-          scripts/: lock.sh · resume-log.sh · video-reset.sh · suspend-stats.py  (ver Suspend/idle)
+          scripts/: lock.sh · resume-log.sh · video-reset.sh · suspend-stats.py  (ver Suspend/idle) · monitors-mirror.sh (SUPER+SHIFT+M)
+          *.service: waybar-fullscreen · waybar-ws-watch · waybar-sni-watcher · wallpaper-watch · hyprlock-cover  (systemd --user)
+yazi/   → yazi.toml, keymap.toml, theme.toml, scripts/   (symlink p/ ~/.config/yazi/ — ver YAZI.md)
+clangd/ → config.yaml  (C23 por padrão nos .c; symlink p/ ~/.config/clangd/)
 waybar/ → config.jsonc, style.css, scripts/           (uma instância por monitor)
 rofi/   → config.rasi, colors-*.rasi, scripts/        (launcher + extensões — ver ROFI.md)
 ```
@@ -157,6 +161,7 @@ abre `nmtui` ao clicar. `systemd-networkd` foi desativado.
     (0/37 entre 1–10 min; ≈ 17% de 10 min em diante) e mais com a **tampa** (14,7% ao abrir a
     tampa vs 5–7% por tecla). **Causa raiz não provada.** Hipóteses: estados profundos do
     display Intel, re-modeset do HDMI no resume, NVIDIA em D3cold (menos provável).
+  - **Pegadinhas já corrigidas:** `hl.dsp.dpms("on")` (string) **alterna** as telas em vez de ligar — causava piscar/tela preta; use `hl.dsp.dpms({ action = "enable" })` (resume-log.sh, video-reset.sh, `after_sleep_cmd`). E `misc.allow_session_lock_restore = true` deixa um novo hyprlock reassumir a trava se o anterior morrer (o HDMI sumindo no resume derrubava clientes por erro de protocolo 71).
   - **Restrição:** manter o sono profundo (S3) com o **mínimo de bateria** — não adotar
     `mem_sleep_default=s2idle`, `i915.enable_dc=0` nem desligar o D3cold como "correção".
   - **Quando acontecer (tela preta com a máquina viva):** espere ~15 s, tente
@@ -195,6 +200,19 @@ abre `nmtui` ao clicar. `systemd-networkd` foi desativado.
   `qimgv/qimgv.conf` — versionado por **cópia**, não symlink, pois o qimgv reescreve via
   QSettings). Editor pesado = **gimp** (`packages/02-visual.txt`).
 
+## 🖼️ Wallpaper (awww) e monitores
+
+- **`SUPER + W`** troca o wallpaper (por monitor); o `awww` guarda o último por saída e `wallpaper-restore.sh` o restaura no login.
+- **`wallpaper-watch.service`** (`waybar/scripts/wallpaper-watch.sh`, iniciado no autostart; log em `~/.cache/wallpaper-watch.log`):
+  depois de **suspender**, **plugar/tirar o HDMI**, **recarregar a config** ou **mexer no nwg-displays**, o `awww-daemon` pode ficar vivo
+  mas com a camada de um monitor ausente ou em **alpha 0** (aparece o wallpaper padrão do Hyprland). O serviço reaplica o wallpaper
+  (`wallpaper-restore.sh --fresh` = reinicia o daemon) 5 s e 12 s depois do último evento, e confere a cada 3 s se todo monitor ativo tem a
+  camada com alpha 1 (duas falhas seguidas → restaura). À mão: `~/.config/waybar/scripts/wallpaper-restore.sh --fresh`.
+- Uma `hl.layer_rule` (`awww-no-anim`) desliga a animação de camada do daemon; sozinha ela **não** basta, o vigia é a correção de fato.
+- **Espelhar:** `SUPER + SHIFT + M` (`hypr/scripts/monitors-mirror.sh`) espelha o `eDP-1` no `HDMI-A-1` sem gravar arquivos (vale até o próximo
+  `hyprctl reload`/login; `SUPER+SHIFT+R` desfaz). ⚠️ **Não use a opção "Mirror" do nwg-displays**: ele grava `mirror` no `monitors.lua` e não desenha
+  o monitor espelhado no canvas, então você perde o acesso a ele para desfazer (recuperação: `hyprctl reload` com o `monitors.lua` sem `mirror`).
+
 ## 📊 Waybar — funcionalidades
 
 Uma instância **por monitor** (daemon `waybar/scripts/waybar-fullscreen.sh`: auto-hide em
@@ -205,7 +223,7 @@ para aplicar mudanças, reinicie esse daemon.
 independente da waybar. Antes ele morava na primeira waybar; quando ela era relançada (ex.: HDMI religado ao acordar) a lista de
 ícones sumia e apps como o Discord só voltavam reiniciando. Agora as waybars são só "hosts" e os ícones sobrevivem aos relançamentos.
 
-**Menus abertos pela barra em fullscreen:** a barra fica **fixa** enquanto um menu dela estiver aberto (botão direito
+**Menus abertos pela barra em fullscreen:** a barra só aparece ao **encostar no topo** (≤2 px). Um clique perto dela com a barra escondida **não** a abre. Quando você a revela e clica nela, ela fica **fixa** enquanto um menu dela estiver aberto (botão direito
 num app da bandeja como Discord, sliders de brilho/volume, menus fuzzel/rofi, central de notificações). Ela solta
 quando o menu fecha: **Esc**, ou clique fora da barra. Como o menu da bandeja (GTK) não aparece em `hyprctl layers`,
 o daemon usa binds não-consumidores de clique/`Esc` em `hypr/hyprland.lua` (tocam `$XDG_RUNTIME_DIR/waybar/click|esc`);

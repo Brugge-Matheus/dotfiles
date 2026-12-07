@@ -14,8 +14,8 @@ O Thunar (gráfico) continua em `SUPER + E`. Config em `yazi/` (`yazi.toml`, `ke
 | `d` / `D` | mandar para a lixeira · apagar de vez |
 | `a` / `r` | criar (termina com `/` = pasta) · renomear (`A` cria vários) |
 | `.` | mostrar/ocultar arquivos ocultos |
-| `C` | **compactar** os selecionados (escolhe zip, tar.gz, tar.zst, tar.xz ou 7z e o nome) |
-| `E` | **descompactar** numa pasta com o nome do arquivo (zip, rar, 7z, tar.*, iso…) |
+| `C` | **compactar** os marcados (ou o item sob o cursor): lista no rofi com o formato (zip, tar.gz, tar.zst, tar.xz, tar.bz2, tar, 7z, gz) e depois o nome — só o nome (a extensão é somada) ou um caminho completo, ex.: `~/teste/arquivo` |
+| `E` | **descompactar** os marcados (ou o item sob o cursor) numa pasta com o nome do arquivo (zip, rar, 7z, tar.*, iso…) |
 | `s` / `S` | buscar por nome (fd) · por conteúdo (ripgrep) |
 | `z` | pular para arquivo/pasta com fzf |
 | `cc` `cf` `cd` | copiar caminho · nome · pasta para a área de transferência |
@@ -27,3 +27,5 @@ O Thunar (gráfico) continua em `SUPER + E`. Config em `yazi/` (`yazi.toml`, `ke
 
 Dependências (já em `arch/packages`): `yazi`, `7zip`, `unzip`/`zip`, `libarchive` (bsdtar), `fd`, `ripgrep`, `fzf`, `ffmpegthumbnailer`, `poppler`, `jq`.
 Opcionais: `zoxide` (tecla `Z`: pular para pastas usadas), `ouch`.
+
+Notas: `C`/`E`/`W` rodam `yazi/scripts/*.sh` via `shell '… %s'` (o `%s` do Yazi = marcados, ou o item sob o cursor se nada estiver marcado). O `keymap.toml` só é lido ao abrir o Yazi: feche e abra de novo depois de mudar. Erros do `C` ficam em `/tmp/yazi-compress.log`. Nas listas do rofi vale `Ctrl+j/k` (ver `ROFI.md`).

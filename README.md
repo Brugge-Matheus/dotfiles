@@ -79,6 +79,11 @@ nvim
 
 Os plugins serão instalados automaticamente. O Mason instalará os LSP servers necessários (requer Node.js e Python via asdf).
 
+### Atalhos extras
+
+- **Traduzir** (`<leader>tp` pt-BR · `<leader>te` en): em visual traduz e **substitui** a seleção; em normal, a linha. `<leader>tP` / `<leader>tE` só **mostram** a tradução (e copiam), sem mexer no código. Também `:Translate pt|en` (`!` = só mostrar). Usa o `trans` (translate-shell), precisa de internet. Código: `nvim/lua/config/translate.lua`.
+- **C23:** o clangd usa `-std=c23` nos `.c` por padrão (`clangd/config.yaml`, linkado em `~/.config/clangd`).
+
 ### LSP Servers suportados
 
 - TypeScript/JavaScript: `typescript-language-server`
