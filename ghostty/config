@@ -66,3 +66,14 @@ window-padding-balance = false
 window-padding-y = 0
 # Janela/decoracao com as cores do tema do terminal (nao o libadwaita claro/cinza).
 window-theme = ghostty
+
+# =====================================================================
+#  Cursor animado (rastro que desliza ate a nova posicao, estilo Neovide)
+#  Shader: cursor_warp de sahaj-b/cursor-shaders (MIT) — igual ao do video.
+#  Parametros (DURATION, TRAIL_SIZE, THRESHOLD_MIN_DISTANCE...) no topo de
+#  shaders/cursor_warp.glsl. Para desligar, comente a linha abaixo.
+#  Recarregue com Ctrl+Shift+, (ou abra outra janela).
+# =====================================================================
+custom-shader = shaders/cursor_warp.glsl
+# Mantem a animacao rodando mesmo quando a janela perde o foco
+custom-shader-animation = always

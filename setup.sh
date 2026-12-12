@@ -770,6 +770,7 @@ safe_link "$DOTFILES_DIR/git/.gitconfig"         "$HOME/.gitconfig"
 
 # Ghostty
 safe_link "$DOTFILES_DIR/ghostty/config"         "$HOME/.config/ghostty/config"
+safe_link "$DOTFILES_DIR/ghostty/shaders"        "$HOME/.config/ghostty/shaders"   # cursor_warp.glsl (cursor animado)
 
 # ---------------------------------------------------------------------------
 # TPM Plugins — instala headless após symlinks (precisa do .tmux.conf)
@@ -798,6 +799,7 @@ LINKS=(
   "$HOME/.config/nvim"
   "$HOME/.gitconfig"
   "$HOME/.config/ghostty/config"
+  "$HOME/.config/ghostty/shaders"
 )
 for link in "${LINKS[@]}"; do
   if [ -L "$link" ]; then
