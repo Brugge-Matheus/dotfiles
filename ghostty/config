@@ -75,5 +75,6 @@ window-theme = ghostty
 #  Recarregue com Ctrl+Shift+, (ou abra outra janela).
 # =====================================================================
 custom-shader = shaders/cursor_warp.glsl
-# Mantem a animacao rodando mesmo quando a janela perde o foco
-custom-shader-animation = always
+# Anima so a janela com foco (o padrao). 'always' fazia TODAS as janelas
+# redesenharem sem parar (eDP-1 a 144 Hz) e deixava a digitacao lenta.
+custom-shader-animation = true
