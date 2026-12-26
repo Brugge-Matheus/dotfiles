@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CPU para a waybar (custom/cpu): uso total na barra; ao passar o mouse, os programas que mais pesam.
+"""CPU para a waybar (custom/cpu): uso total na barra; ao passar o mouse, cada nucleo (em 2 colunas) e os programas que mais pesam.
 
 Processos do mesmo programa sao somados (navegador e Electron abrem dezenas). As porcentagens sao da maquina inteira, na
 mesma escala do numero da barra: um nucleo cheio vale 100/n.
@@ -15,9 +15,24 @@ NCPU, HZ = os.cpu_count(), os.sysconf("SC_CLK_TCK")
 INTERPRETER = re.compile(r"(python|bash|sh|zsh|dash|node|ruby|php|perl|electron)[\d.-]*")
 
 
-def total():
-    v = [int(x) for x in read("/proc/stat").split("\n", 1)[0].split()[1:9]]
-    return sum(v), v[3] + v[4]              # tudo, ocioso + iowait
+def usage():
+    """{"cpu": (total, ocioso), "cpu0": ..., ...}: a maquina inteira e cada nucleo"""
+    out = {}
+    for l in read("/proc/stat").splitlines():
+        if l.startswith("cpu"):
+            name, *v = l.split()
+            v = [int(x) for x in v[:8]]
+            out[name] = (sum(v), v[3] + v[4])       # tudo, ocioso + iowait
+    return out
+
+
+def percent(new, old):
+    return min(100, max(0, round(100 * (1 - (new[1] - old[1]) / max(new[0] - old[0], 1)))))
+
+
+def two_columns(cells):
+    half = (len(cells) + 1) // 2
+    return ["    ".join(cells[i::half]) for i in range(half)]
 
 
 def times():
@@ -62,13 +77,15 @@ def app_name(pid):
 
 class Meter:
     def __init__(self):
-        self.names, self.cpu, self.procs, self.t = {}, total(), times(), time.monotonic()
+        self.names, self.cpu, self.procs, self.t = {}, usage(), times(), time.monotonic()
         time.sleep(0.5)
 
     def measure(self):
-        cpu, procs, now = total(), times(), time.monotonic()
+        cpu, procs, now = usage(), times(), time.monotonic()
         dt = max(now - self.t, 0.001)
-        use = round(100 * (1 - (cpu[1] - self.cpu[1]) / max(cpu[0] - self.cpu[0], 1)))
+        pct = {k: percent(v, self.cpu.get(k, (0, 0))) for k, v in cpu.items()}
+        use = pct.pop("cpu")
+        cores = [f"{k[3:]:>2} {v:3}%" for k, v in pct.items()]
         apps = {}
         for key, ticks in procs.items():
             d = ticks - self.procs.get(key, 0 if self.names else ticks)
@@ -78,9 +95,8 @@ class Meter:
         self.names = {k: n for k, n in self.names.items() if k in procs}
         self.cpu, self.procs, self.t = cpu, procs, now
         top = [(n, v) for n, v in sorted(apps.items(), key=lambda x: -x[1])[:TOP] if v >= 0.1]
-        tip = [f"<b>CPU</b>  {use}%", "", "<b>Quem está usando</b>"]
+        tip = [f"<b>CPU</b>  {use}%", "", "<b>Núcleos</b>", *two_columns(cores), "", "<b>Quem está usando</b>"]
         tip += [f"{html.escape(n[:20]):<20} {v:5.1f}%" for n, v in top] or ["ninguém no momento"]
-        tip += ["", f"1 núcleo cheio = {100 / NCPU:.0f}%"]
         return barlib.line(f"{ICON} {use}%", tip, {"high": use >= 85})
 
 
