@@ -285,12 +285,14 @@ install_linux_deps() {
   pacman)
     log_info "Atualizando pacotes (pacman)..."
     sudo pacman -Syu --noconfirm || true
+    # man-db/man-pages/pandoc-cli/jq: documentacao dentro do nvim (nvim/lua/plugins/docs.lua)
     sudo pacman -S --noconfirm --needed \
       zsh tmux git curl wget unzip gcc make \
       fzf ripgrep tree gettext gnupg go \
       cmake ninja pkgconf libtool \
       autoconf automake luarocks \
-      fd bat lazygit ghostty || \
+      fd bat lazygit ghostty \
+      man-db man-pages pandoc-cli jq || \
       ERRORS+=("Alguns pacotes pacman falharam — verifique manualmente")
     ;;
   zypper)
