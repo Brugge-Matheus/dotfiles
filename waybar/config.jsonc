@@ -26,9 +26,10 @@
   ],
   "modules-center": [
     "wlr/taskbar",
-    "cpu",
-    "memory",
-    "temperature"
+    "custom/cpu",
+    "custom/memory",
+    "temperature",
+    "custom/gpu"
   ],
   "modules-right": [
     "custom/weather",
@@ -63,14 +64,23 @@
     "on-click": "activate",
     "on-click-middle": "close"
   },
-  "cpu": {
-    "interval": 2,
-    "format": " {usage}%",
+  "custom/cpu": {
+    "exec": "~/.config/waybar/scripts/cpu-status.py",
+    "return-type": "json",
+    "restart-interval": 5,
     "on-click": "ghostty -e btop"
   },
-  "memory": {
-    "interval": 3,
-    "format": " {used:0.1f}G"
+  "custom/memory": {
+    "exec": "~/.config/waybar/scripts/mem-status.py",
+    "return-type": "json",
+    "restart-interval": 5,
+    "on-click": "ghostty -e btop"
+  },
+  "custom/gpu": {
+    "exec": "~/.config/waybar/scripts/gpu-status.py",
+    "return-type": "json",
+    "restart-interval": 5,
+    "on-click": "ghostty -e sh -c '~/.config/hypr/scripts/gpu-clock-check.sh; echo; echo Enter para fechar; read _'"
   },
   "temperature": {
     "thermal-zone": 6,

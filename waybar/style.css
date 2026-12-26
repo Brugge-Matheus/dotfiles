@@ -29,9 +29,10 @@ window#waybar {
 #workspaces,
 #custom-spotify,
 #tray,
-#cpu,
-#memory,
+#custom-cpu,
+#custom-memory,
 #temperature,
+#custom-gpu,
 #custom-weather,
 #backlight,
 #pulseaudio,
@@ -92,8 +93,9 @@ window#waybar {
 #tray menu { background: #0b0b0c; color: #e7e7e6; }
 
 /* sistema (centro) */
-#cpu, #memory, #temperature { color: #e7e7e6; }
-#temperature.critical { color: #c87067; }
+#custom-cpu, #custom-memory, #temperature, #custom-gpu { color: #e7e7e6; }
+#custom-cpu.high, #custom-memory.swapping, #custom-gpu.high { color: #d6a84a; }   /* CPU ou GPU >= 85% / trocando com a swap agora */
+#temperature.critical, #custom-memory.critical, #custom-gpu.stuck { color: #c87067; }
 
 /* direita */
 #custom-weather { color: #8a8a8f; }
