@@ -366,6 +366,10 @@ hl.config({
         kb_options = "",
         kb_rules   = "",
 
+        -- Tecla segurada (ex.: j/k/h/l no nvim). Padrao do Hyprland: 25 por segundo, apos 600 ms (lento).
+        repeat_rate  = 50,    -- repeticoes por segundo
+        repeat_delay = 250,   -- ms segurando ate comecar a repetir
+
         follow_mouse = 1,
 
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
