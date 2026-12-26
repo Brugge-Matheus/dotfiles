@@ -23,6 +23,7 @@ palette = 13=#c2a1b9
 palette = 14=#98c2bd
 palette = 15=#ffffff
 macos-option-as-alt = true
+font-family = "JetBrainsMono Nerd Font"
 font-size = 12
 
 # O keyd traduz Alt+Backspace -> Ctrl+Backspace para TODO o sistema (apagar palavra).
