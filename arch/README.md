@@ -29,6 +29,37 @@ no boot. A config conhecida-boa (aplicada por `install/01-foundation.sh`):
 - `/etc/modprobe.d/nvidia.conf` → `options nvidia_drm modeset=1` (sem `fbdev=1`)
 - Intel dirige a tela; NVIDIA fica para **offload**: `prime-run <app>`
 
+## 🐌 Armadilha crítica — GPU Intel presa em 300 MHz
+
+**Sintoma:** vídeo em tela cheia engasga ao mexer na outra tela, animações pesadas, notebook "arrastado"
+mesmo com CPU, RAM e disco folgados.
+
+**Causa:** o firmware do Avell A50i (base **Clevo**, BIOS `1.07.01TBN`) grava já no boot um teto de
+**300 MHz** no registrador `RP_STATE_LIMITS` (MCHBAR+0x5994). Ele vale **acima** do driver: o i915 pede
+1400 MHz e é ignorado. Não depende de suspensão, carregador, perfil de energia nem do Hyprland.
+
+```bash
+# Diagnóstico (sem sudo): OK ou PRESA. Histórico em ~/.cache/gpu-clock.log
+~/.config/hypr/scripts/gpu-clock-check.sh
+
+# Detecta e corrige (não instala nada se não houver o problema)
+sudo bash arch/install/10-gpu-clock.sh
+
+# Desfazer
+sudo bash arch/install/10-gpu-clock.sh --remover
+```
+
+- **Resultado (26/12/2026):** 300 → **1400 MHz**; 60 quadros em 4K caíram de ~2700 ms para ~312 ms.
+- **Como funciona:** `gpu-unlock.service` (root) remove o teto no boot e ao acordar. É só um **teto**: a GPU
+  continua baixando o clock quando ociosa e respeitando temperatura e energia. Não é overclock.
+- **O serviço usa uma cópia** em `/usr/local/sbin/gpu-unlock`: ao editar `hypr/scripts/gpu-unlock.py`,
+  rode a fase 10 de novo.
+- **Só age no A50i** com a GPU `a7a8`; em outro hardware sai sem fazer nada.
+- **Pegadinha:** `rps_cur_freq_mhz` é o clock **pedido**; o real é o `rps_act_freq_mhz` (ambos em
+  `/sys/class/drm/card*/gt/gt0/`).
+- Voltou a engasgar? Rode o diagnóstico e veja `journalctl -b -u gpu-unlock.service`.
+- Ideia original: [Clevo-iGPU-Unlock](https://github.com/Soralith/Clevo-iGPU-Unlock).
+
 ## 🗺️ Fases do setup
 
 Cada fase de **sistema** é um script `install/NN-*.sh` (precisa de `sudo`) com sua lista
@@ -46,6 +77,7 @@ de pacotes em `packages/NN-*.txt`. A parte de **usuário** (symlinks, AUR, servi
 | `install/07-settings.sh` | Dark mode (GTK/Qt), tema black, fontes | ✅ |
 | `install/08-settings-apps.sh` | Apps de configuração (nwg-look, nwg-displays, blueman, etc.) | ✅ |
 | `install/09-printing.sh` | Impressão (CUPS) + Xerox Phaser 3020 USB (driver AUR) | ✅ |
+| `install/10-gpu-clock.sh` | **Detecta** a GPU Intel presa em 300 MHz pelo firmware (Avell A50i) e, só se houver o problema, instala a correção | ✅ |
 | `install/switch-to-networkmanager.sh` | Migra rede para NetworkManager (backend iwd) | ✅ |
 | `install.sh` (usuário) | AUR + symlinks das configs + serviços (PipeWire) | ✅ |
 | `../setup.sh` | Ambiente dev: zsh + tmux + LazyVim + asdf | ✅ |
@@ -71,6 +103,7 @@ sudo bash arch/install/05-docker.sh
 sudo bash arch/install/06-boot-experience.sh
 sudo bash arch/install/07-settings.sh
 sudo bash arch/install/08-settings-apps.sh
+sudo bash arch/install/10-gpu-clock.sh               # só age se detectar a GPU presa em 300 MHz
 sudo bash arch/install/switch-to-networkmanager.sh   # opcional: rede via NetworkManager
 
 # 3) Configs de usuário (AUR + symlinks + serviços) — SEM sudo
@@ -101,13 +134,15 @@ arch/
 │   ├── 06-boot-experience.sh  # quiet + plymouth + autologin
 │   ├── 07-settings.sh         # dark mode, tema, fontes
 │   ├── 08-settings-apps.sh    # apps de configuração
+│   ├── 09-printing.sh         # impressão (CUPS)
+│   ├── 10-gpu-clock.sh        # GPU presa em 300 MHz: detecta e corrige
 │   └── switch-to-networkmanager.sh
 ├── packages/                  # uma lista NN-*.txt (e NN-*-aur.txt) por fase
 └── scripts/                   # gen-default-wallpaper.py, thunar-minimal.sh
 
 hypr/   → hyprland.lua, hyprlock.conf, hypridle.conf  (symlinks p/ ~/.config/hypr/)
-          scripts/: lock.sh · resume-log.sh · video-reset.sh · suspend-stats.py  (ver Suspend/idle) · monitors-mirror.sh (SUPER+SHIFT+M)
-          *.service: waybar-fullscreen · waybar-ws-watch · waybar-sni-watcher · wallpaper-watch · hyprlock-cover  (systemd --user)
+          scripts/: lock.sh · resume-log.sh · video-reset.sh · suspend-stats.py  (ver Suspend/idle) · gpu-unlock.py · gpu-clock-check.sh  (ver GPU presa em 300 MHz) · monitors-mirror.sh (SUPER+SHIFT+M)
+          *.service: waybar-fullscreen · waybar-ws-watch · waybar-sni-watcher · wallpaper-watch · hyprlock-cover  (systemd --user) · gpu-unlock  (systemd do sistema)
 yazi/   → yazi.toml, keymap.toml, theme.toml, scripts/   (symlink p/ ~/.config/yazi/ — ver YAZI.md)
 clangd/ → config.yaml  (C23 por padrão nos .c; symlink p/ ~/.config/clangd/)
 waybar/ → config.jsonc, style.css, scripts/           (uma instância por monitor)

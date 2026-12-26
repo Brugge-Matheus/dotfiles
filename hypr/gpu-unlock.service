@@ -1,0 +1,13 @@
+[Unit]
+Description=Remove o teto de 300 MHz que o firmware impoe a GPU Intel (Avell A50i)
+# Instalado por arch/install/10-gpu-clock.sh (so se o teto for detectado).
+# Roda no boot e depois de cada suspensao/hibernacao (o firmware pode regravar o teto).
+After=systemd-suspend.service systemd-hibernate.service systemd-suspend-then-hibernate.service
+
+[Service]
+Type=exec
+# 2a passada: cobre o firmware regravar o teto logo apos acordar. Sem teto, o script nao escreve nada.
+ExecStart=/bin/sh -c '/usr/bin/python3 -I /usr/local/sbin/gpu-unlock --aplicar; sleep 10; exec /usr/bin/python3 -I /usr/local/sbin/gpu-unlock --aplicar'
+
+[Install]
+WantedBy=multi-user.target systemd-suspend.service systemd-hibernate.service systemd-suspend-then-hibernate.service
