@@ -136,9 +136,19 @@ def poll_inputs(mons, c, fs_by_mon):
                 pinned.pop(name, None)     # clicou fora da barra / noutro monitor: menu fechou
 
 def hctl(*args):
+    """consulta o Hyprland direto pelo socket (como `hyprctl -j`, mas SEM criar processo). Em fullscreen isto roda
+    ~40x/s: com hyprctl + pgrep eram ~80 processos/s e ~20% de um nucleo o tempo todo."""
     try:
-        out = subprocess.run(["hyprctl", *args, "-j"],
-                             capture_output=True, text=True, timeout=3).stdout
+        with socket.socket(socket.AF_UNIX) as c:
+            c.settimeout(3)
+            c.connect(f"{rt}/hypr/{his}/.socket.sock")
+            c.sendall(("j/" + " ".join(args)).encode())
+            out = b""
+            while True:
+                d = c.recv(65536)
+                if not d:
+                    break
+                out += d
         return json.loads(out)
     except Exception:
         return None
@@ -152,23 +162,40 @@ def ws_fullscreen():   # id do workspace -> hasfullscreen
 def wrapper(name):
     return f"{RUNDIR}/{name}.jsonc"
 
+def _cmdline(pid):
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            return f.read().replace(b"\0", b" ").decode(errors="ignore")
+    except OSError:
+        return ""
+
+def waybar_procs():
+    """[(pid, linha de comando)] das waybars vivas (equivale a `pgrep -a -x waybar`, sem criar processo)."""
+    res = []
+    for p in os.listdir("/proc"):
+        if not p.isdigit():
+            continue
+        try:
+            with open(f"/proc/{p}/comm") as f:
+                if f.read().strip() != "waybar":
+                    continue
+        except OSError:
+            continue
+        cmd = _cmdline(p)
+        if cmd:                        # vazio = zumbi/encerrando
+            res.append((int(p), cmd))
+    return res
+
+_bars = {}         # cache saida -> pid; conferido a cada uso, so varre /proc se algo mudou
+
 def bars_by_output(mons):
     """saida -> pid da instancia de waybar fixada nela (acha pelo config)."""
-    res = {}
-    try:
-        out = subprocess.run(["pgrep", "-a", "-x", "waybar"],
-                             capture_output=True, text=True, timeout=3).stdout
-    except Exception:
-        return res
-    for line in out.splitlines():
-        parts = line.split(None, 1)
-        if len(parts) < 2:
-            continue
-        pid, cmd = int(parts[0]), parts[1]
-        for m in mons:
-            if wrapper(m["name"]) in cmd:
-                res[m["name"]] = pid
-    return res
+    global _bars
+    names = [m["name"] for m in mons]
+    if set(_bars) == set(names) and all(wrapper(n) in _cmdline(pid) for n, pid in _bars.items()):
+        return dict(_bars)
+    _bars = {n: pid for pid, cmd in waybar_procs() for n in names if wrapper(n) in cmd}
+    return dict(_bars)
 
 launched_at = {}   # saida -> instante do ultimo lancamento
 
@@ -194,16 +221,10 @@ def ensure_bars(mons):
             try: os.kill(pid, signal.SIGKILL)
             except Exception: pass
     # mata qualquer waybar "solta" (sem nosso wrapper) p/ evitar duplicata
-    try:
-        out = subprocess.run(["pgrep", "-a", "-x", "waybar"],
-                             capture_output=True, text=True, timeout=3).stdout
-        for line in out.splitlines():
-            parts = line.split(None, 1)
-            if len(parts) == 2 and RUNDIR not in parts[1]:
-                try: os.kill(int(parts[0]), signal.SIGKILL)
-                except Exception: pass
-    except Exception:
-        pass
+    for pid, cmd in waybar_procs():
+        if RUNDIR not in cmd:
+            try: os.kill(pid, signal.SIGKILL)
+            except Exception: pass
     # mata barras vivas mas SEM surface (pos suspend/resume), passada a carencia
     running = bars_by_output(mons)
     surf = bar_surfaces()
