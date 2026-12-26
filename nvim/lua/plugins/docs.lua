@@ -2,7 +2,9 @@
 --
 --   <leader>cK  DevDocs offline da linguagem atual (C, Go, PHP + Laravel, Ruby + Rails),
 --               já buscando pela palavra sob o cursor
---   <leader>cM  man pages do sistema (C/POSIX: socket(2), printf(3)...), via Snacks picker
+--               (em C, se a palavra for uma syscall que o DevDocs nao tem, abre o man dela)
+--   <leader>cM  man pages do sistema (C/POSIX: socket(2), printf(3)...), ver lua/config/manpages.lua
+--               Requer o pacote man-pages (sudo pacman -S man-pages).
 --
 -- Requer: jq, curl e pandoc (sudo pacman -S pandoc-cli). Os docs baixam em background
 -- na 1ª abertura; veja `:DevDocs install` para os nomes/versões disponíveis.
@@ -30,6 +32,13 @@ local function search_docs()
     return vim.notify("DevDocs: nada instalado ainda (aguarde o download ou rode :DevDocs install)", vim.log.levels.WARN)
   end
   local word = vim.fn.expand("<cword>")
+  -- DevDocs de C (cppreference) so cobre a linguagem e a libc padrao: open/read/write/socket... sao do SO -> man(2)
+  if wanted[1] == "c" and available[1] == "c" then
+    local has_page = #vim.fs.find(word .. ".md", { path = devdocs.GetDocDir("c"), type = "file" }) > 0
+    if not has_page and require("config.manpages").is_syscall(word) then
+      return require("config.manpages").open(word .. "(2)")
+    end
+  end
   local function open(doc)
     if doc then
       Snacks.picker.files({ cwd = devdocs.GetDocDir(doc), pattern = word, title = "DevDocs: " .. doc })
@@ -52,7 +61,7 @@ return {
       { "<leader>cK", search_docs, desc = "Documentação (DevDocs)" },
       {
         "<leader>cM",
-        function() Snacks.picker.man() end,
+        function() require("config.manpages").pick() end,
         desc = "Man pages",
       },
     },
