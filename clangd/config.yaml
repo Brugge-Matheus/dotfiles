@@ -1,8 +1,11 @@
 # clangd (config de usuario) — padrao quando o projeto NAO define o proprio.
 # Sem compile_commands.json/.clangd o clangd assume C17: `nullptr`, `constexpr`, `true/false` como
 # palavras-chave, `typeof` etc. (C23) viram "undeclared identifier". Aqui o padrao dos .c passa a C23.
-# Um `.clangd` ou compile_commands.json no projeto continua mandando (vem depois deste arquivo).
+# "gnu23" (e nao "c23"): e o padrao do gcc sem -std. O c23 estrito esconde parte das funcoes do sistema
+# (usleep, struct sigaction, ftruncate...), que apareciam como "undeclared" mesmo com o #include.
+# Um `.clangd` no projeto continua mandando (vem depois deste arquivo). Ja o -std de um compile_flags.txt ou
+# compile_commands.json perde para o daqui: as opcoes de `Add` entram no fim do comando, e vale a ultima.
 If:
   PathMatch: .*\.c
 CompileFlags:
-  Add: [-std=c23]
+  Add: [-std=gnu23]

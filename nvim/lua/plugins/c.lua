@@ -2,6 +2,7 @@
 return {
   {
     "neovim/nvim-lspconfig",
+    init = function() require("config.c_posix").setup() end, -- sugere fork/waitpid/open... ja com o #include
     opts = {
       servers = {
         clangd = {
