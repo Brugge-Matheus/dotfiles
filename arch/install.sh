@@ -50,7 +50,7 @@ if command -v yay >/dev/null 2>&1; then
     yay -S --needed --noconfirm "${AUR[@]}" || log_warn "Falha em algum pacote AUR"
   done
 else
-  log_warn "yay nao encontrado — pule ou instale os pacotes do AUR manualmente"
+  log_warn "yay nao encontrado — instale-o (passo 3 do arch/README.md) e rode este script de novo"
 fi
 
 # ---------------------------------------------------------------------
@@ -97,6 +97,7 @@ safe_link "$DOTFILES_DIR/hypr/waybar-fullscreen.service" "$HOME/.config/systemd/
 safe_link "$DOTFILES_DIR/hypr/waybar-ws-watch.service" "$HOME/.config/systemd/user/waybar-ws-watch.service"  # botoes de workspace
 safe_link "$DOTFILES_DIR/hypr/wallpaper-watch.service" "$HOME/.config/systemd/user/wallpaper-watch.service"  # reaplica o wallpaper apos suspensao/monitores
 safe_link "$DOTFILES_DIR/hypr/waybar-sni-watcher.service" "$HOME/.config/systemd/user/waybar-sni-watcher.service"  # watcher da bandeja (sobrevive aos relancamentos da waybar)
+safe_link "$DOTFILES_DIR/hypr/hyprlock-cover.service" "$HOME/.config/systemd/user/hyprlock-cover.service"  # capa da musica na tela de bloqueio
 mkdir -p "$HOME/.local/bin"
 safe_link "$DOTFILES_DIR/hypr/scripts/hypr-restart.sh" "$HOME/.local/bin/hypr-restart"  # comando: hypr-restart
 
@@ -128,7 +129,7 @@ fi
 # user.js do Zen: liga aceleracao de video por HW (VA-API/iHD). O nome do perfil
 # tem hash variavel, entao descobrimos o perfil "Default" em runtime e linkamos.
 # So funciona se o Zen ja rodou uma vez (o perfil precisa existir).
-ZEN_PROFILE="$(find "$HOME/.config/zen" -maxdepth 1 -type d -name '*Default*' 2>/dev/null | head -1)"
+ZEN_PROFILE="$(find "$HOME/.config/zen" -maxdepth 1 -type d -name '*Default*' 2>/dev/null | head -1 || true)"   # sem o || true, a pasta ausente abortaria o script (pipefail)
 if [ -n "$ZEN_PROFILE" ]; then
   safe_link "$DOTFILES_DIR/zen/user.js" "$ZEN_PROFILE/user.js"
   log_ok "Zen VA-API user.js aplicado (reinicie o Zen p/ valer)"
@@ -143,6 +144,12 @@ log_info "Ativando servicos de usuario do PipeWire..."
 systemctl --user enable --now pipewire pipewire-pulse wireplumber 2>/dev/null \
   && log_ok "PipeWire ativo" \
   || log_warn "Falha ao ativar PipeWire (rode dentro de uma sessao de usuario)"
+
+# As demais units sao iniciadas pelo autostart do hyprland.lua; esta precisa de enable
+systemctl --user daemon-reload 2>/dev/null || true
+systemctl --user enable --now hyprlock-cover.service 2>/dev/null \
+  && log_ok "Capa da musica na tela de bloqueio ativa" \
+  || log_warn "Falha ao ativar o hyprlock-cover.service (rode dentro da sessao grafica)"
 
 echo
 log_ok "Setup de usuario concluido. Recarregue o Hyprland (SUPER+SHIFT+R quando configurado) ou relogue."

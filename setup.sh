@@ -169,6 +169,9 @@ install_macos_deps() {
     lazygit fd bat asdf go
     gcc make
     arduino-cli picocom
+    gh htop tree-sitter-cli    # tree-sitter: compila os parsers do nvim
+    pandoc jq translate-shell  # nvim: documentacao offline (<leader>cK) e traducao (<leader>tp)
+    yazi sevenzip
   )
 
   for pkg in "${BREW_PACKAGES[@]}"; do
@@ -179,6 +182,14 @@ install_macos_deps() {
       brew install "$pkg"
     fi
   done
+
+  # Terminal (o app pode ter vindo do .dmg oficial: so instala se nao existir)
+  if [ -d /Applications/Ghostty.app ]; then
+    log_ok "Ghostty já instalado."
+  else
+    log_info "Instalando Ghostty..."
+    brew install --cask ghostty || log_warn "Falha ao instalar o Ghostty"
+  fi
 
   # Rosetta 2: o avr-gcc do core arduino:avr (Uno/Nano) só existe em x86_64 no macOS.
   # O ESP32 tem toolchain arm64 nativa e não precisa disso.
@@ -286,13 +297,16 @@ install_linux_deps() {
     log_info "Atualizando pacotes (pacman)..."
     sudo pacman -Syu --noconfirm || true
     # man-db/man-pages/pandoc-cli/jq: documentacao dentro do nvim (nvim/lua/plugins/docs.lua)
+    # translate-shell: <leader>tp · tree-sitter-cli: parsers do nvim · github-cli: credencial do git/.gitconfig
     sudo pacman -S --noconfirm --needed \
       zsh tmux git curl wget unzip gcc make \
       fzf ripgrep tree gettext gnupg go \
       cmake ninja pkgconf libtool \
       autoconf automake luarocks \
       fd bat lazygit ghostty \
-      man-db man-pages pandoc-cli jq || \
+      man-db man-pages pandoc-cli jq \
+      translate-shell tree-sitter-cli github-cli htop \
+      yazi 7zip zip arduino-cli picocom || \
       ERRORS+=("Alguns pacotes pacman falharam — verifique manualmente")
     ;;
   zypper)
@@ -335,7 +349,7 @@ install_linux_deps() {
     sudo pacman -S --noconfirm --needed \
       libyaml rust re2c bison libxslt oniguruma \
       libzip libsodium postgresql-libs gd icu \
-      libpng libjpeg-turbo freetype2 || \
+      libpng libjpeg-turbo freetype2 tidy patch openssl-3 || \
       ERRORS+=("Algumas dependências asdf (pacman) falharam")
   fi
 
@@ -464,6 +478,12 @@ if [ "$OS" = "macos" ] && [ -f /opt/homebrew/opt/asdf/libexec/asdf.sh ]; then
   export ASDF_DIR="/opt/homebrew/opt/asdf"
   . "$ASDF_DIR/libexec/asdf.sh"
   log_ok "asdf carregado via Homebrew."
+elif [ "$OS" = "macos" ]; then
+  # asdf >= 0.16 (Homebrew): binario unico, sem asdf.sh; basta por os shims no PATH.
+  # Nao clonar o 0.14 aqui: ~/.asdf e a pasta de DADOS do asdf novo.
+  mkdir -p "$HOME/.asdf/shims"
+  export PATH="$HOME/.asdf/shims:$PATH"
+  log_ok "asdf carregado via Homebrew (shims no PATH)."
 # No Linux, clona do GitHub
 elif [ ! -d "$HOME/.asdf" ]; then
   log_info "Instalando asdf..."
@@ -475,9 +495,8 @@ elif [ ! -d "$HOME/.asdf" ]; then
 else
   export ASDF_DIR="$HOME/.asdf"
   [ -f "$ASDF_DIR/asdf.sh" ] && . "$ASDF_DIR/asdf.sh"
-  # Atualizar asdf se houver mudanças no remote
-  git_pull_if_dirty "$HOME/.asdf" "asdf"
-  log_ok "asdf carregado e verificado."
+  # sem git pull: o clone fica fixo na tag v0.14.0
+  log_ok "asdf carregado."
 fi
 
 # Verifica se asdf carregou corretamente
@@ -488,6 +507,28 @@ fi
 # ---------------------------------------------------------------------------
 # Instalar plugins asdf
 # ---------------------------------------------------------------------------
+# `asdf global` saiu no asdf 0.16 (o do Homebrew); no 0.14 (clonado no Linux) `asdf set` ainda nao existe
+asdf_set_global() {
+  if asdf help 2>/dev/null | grep -q '^asdf set'; then
+    asdf set -u "$1" "$2"
+  else
+    asdf global "$1" "$2"
+  fi
+}
+
+# O Arch usa OpenSSL 4 e o Python 3.12 / PHP 8.3 so compilam com o 3 (pacote openssl-3, instalado ao lado)
+with_openssl3() {
+  local pc=/usr/lib/openssl-3/pkgconfig
+  if [ -d "$pc" ]; then
+    PKG_CONFIG_PATH="$pc:$PKG_CONFIG_PATH" CPPFLAGS="-I/usr/include/openssl-3" LDFLAGS="-L/usr/lib/openssl-3" "$@"
+  else
+    "$@"
+  fi
+}
+
+# Ja existe uma versao global utilizavel? Entao nao instala outra nem troca a que voce escolheu.
+asdf_has_global() { (cd "$HOME" && asdf where "$1") &>/dev/null; }
+
 install_asdf_plugin() {
   local plugin_name="$1"
   if ! asdf plugin list | grep -q "^${plugin_name}$"; then
@@ -507,36 +548,36 @@ if command -v asdf &>/dev/null; then
   # ---------------------------------------------------------------------------
   # Node.js via asdf (necessário para LSP servers: copilot, typescript, etc.)
   # ---------------------------------------------------------------------------
-  if ! asdf list nodejs 2>/dev/null | grep -q "lts"; then
+  if ! asdf_has_global nodejs; then
     log_info "Instalando Node.js LTS via asdf..."
     # Importar chaves GPG do Node.js (necessário no Linux)
     if [ "$OS" = "linux" ]; then
       bash -c '${ASDF_DATA_DIR:=$HOME/.asdf}/plugins/nodejs/bin/import-release-team-keyring' 2>/dev/null || true
     fi
     asdf install nodejs lts && \
-      asdf global nodejs lts && \
+      asdf_set_global nodejs lts && \
       log_ok "Node.js instalado: $(node --version 2>/dev/null || echo 'será disponível no próximo shell')" || \
       ERRORS+=("Falha ao instalar Node.js via asdf")
   else
-    log_ok "Node.js já instalado via asdf: $(asdf current nodejs 2>/dev/null | awk '{print $2}')"
+    log_ok "Node.js já instalado via asdf: $(cd "$HOME" && basename "$(asdf where nodejs)")"
   fi
   
   # ---------------------------------------------------------------------------
   # Python via asdf (necessário para pyright, ruff via Mason)
   # ---------------------------------------------------------------------------
   PYTHON_VERSION="3.12.7"
-  if ! asdf list python 2>/dev/null | grep -q "$PYTHON_VERSION"; then
+  if ! asdf_has_global python; then
     log_info "Instalando Python $PYTHON_VERSION via asdf..."
-    asdf install python "$PYTHON_VERSION" && \
-      asdf global python "$PYTHON_VERSION" && \
+    with_openssl3 asdf install python "$PYTHON_VERSION" && \
+      asdf_set_global python "$PYTHON_VERSION" && \
       log_ok "Python instalado: $(python --version 2>/dev/null)" || \
       ERRORS+=("Falha ao instalar Python via asdf")
   else
-    log_ok "Python já instalado via asdf: $(asdf current python 2>/dev/null | awk '{print $2}')"
+    log_ok "Python já instalado via asdf: $(cd "$HOME" && basename "$(asdf where python)")"
   fi
   
   # Instalar pip packages globais necessários
-  if command -v pip &>/dev/null; then
+  if asdf_has_global python && command -v pip &>/dev/null; then
     log_info "Instalando ferramentas Python globais..."
     pip install --upgrade pip setuptools wheel || true
     pip install pynvim || ERRORS+=("Falha ao instalar pynvim")
@@ -547,14 +588,14 @@ if command -v asdf &>/dev/null; then
   # Ruby via asdf (necessário para projetos Ruby/Rails)
   # ---------------------------------------------------------------------------
   RUBY_VERSION="3.3.6"
-  if ! asdf list ruby 2>/dev/null | grep -q "$RUBY_VERSION"; then
+  if ! asdf_has_global ruby; then
     log_info "Instalando Ruby $RUBY_VERSION via asdf..."
     asdf install ruby "$RUBY_VERSION" && \
-      asdf global ruby "$RUBY_VERSION" && \
+      asdf_set_global ruby "$RUBY_VERSION" && \
       log_ok "Ruby instalado: $(ruby --version 2>/dev/null)" || \
       ERRORS+=("Falha ao instalar Ruby via asdf")
   else
-    log_ok "Ruby já instalado via asdf: $(asdf current ruby 2>/dev/null | awk '{print $2}')"
+    log_ok "Ruby já instalado via asdf: $(cd "$HOME" && basename "$(asdf where ruby)")"
   fi
   
   # Instalar gem neovim (necessário para plugins nvim)
@@ -568,7 +609,7 @@ if command -v asdf &>/dev/null; then
   # PHP via asdf (necessário para projetos Laravel/WordPress)
   # ---------------------------------------------------------------------------
   PHP_VERSION="8.3.14"
-  if ! asdf list php 2>/dev/null | grep -q "$PHP_VERSION"; then
+  if ! asdf_has_global php; then
     log_info "Instalando PHP $PHP_VERSION via asdf..."
     
     # No macOS, configurar PKG_CONFIG_PATH para encontrar libs do Homebrew
@@ -620,8 +661,8 @@ if command -v asdf &>/dev/null; then
     
     # Instalar PHP via asdf
     log_info "Compilando PHP $PHP_VERSION (pode levar 5-10 minutos)..."
-    if asdf install php "$PHP_VERSION"; then
-      asdf global php "$PHP_VERSION"
+    if with_openssl3 asdf install php "$PHP_VERSION"; then
+      asdf_set_global php "$PHP_VERSION"
       log_ok "PHP instalado: $(php --version 2>/dev/null | head -1)"
       
       # Verificar extensões instaladas
@@ -634,12 +675,13 @@ if command -v asdf &>/dev/null; then
       log_err "Se houver erros de compilação, instale as dependências manualmente e tente novamente."
     fi
   else
-    log_ok "PHP já instalado via asdf: $(asdf current php 2>/dev/null | awk '{print $2}')"
+    log_ok "PHP já instalado via asdf: $(cd "$HOME" && basename "$(asdf where php)")"
   fi
   
   # Instalar Composer (gerenciador de pacotes PHP)
   if command -v php &>/dev/null && ! command -v composer &>/dev/null; then
     log_info "Instalando Composer..."
+    mkdir -p "$HOME/.local/bin"   # o instalador falha se a pasta nao existir
     curl -sS https://getcomposer.org/installer | php -- --install-dir="$HOME/.local/bin" --filename=composer && \
       chmod +x "$HOME/.local/bin/composer" && \
       asdf reshim php || true && \
@@ -765,7 +807,9 @@ done
 # Neovim
 safe_link "$DOTFILES_DIR/nvim"                   "$HOME/.config/nvim"
 safe_link "$DOTFILES_DIR/yazi"                   "$HOME/.config/yazi"     # yazi: config + scripts
-safe_link "$DOTFILES_DIR/clangd"                 "$HOME/.config/clangd"   # clangd: C23 por padrao nos .c
+# clangd: C23 por padrao nos .c (no macOS ele nao le ~/.config, so ~/Library/Preferences)
+if [ "$OS" = "macos" ]; then CLANGD_CONFIG="$HOME/Library/Preferences/clangd"; else CLANGD_CONFIG="$HOME/.config/clangd"; fi
+safe_link "$DOTFILES_DIR/clangd"                 "$CLANGD_CONFIG"
 
 # Git
 safe_link "$DOTFILES_DIR/git/.gitconfig"         "$HOME/.gitconfig"
@@ -802,6 +846,8 @@ LINKS=(
   "$HOME/.gitconfig"
   "$HOME/.config/ghostty/config"
   "$HOME/.config/ghostty/shaders"
+  "$HOME/.config/yazi"
+  "$CLANGD_CONFIG"
 )
 for link in "${LINKS[@]}"; do
   if [ -L "$link" ]; then
@@ -834,7 +880,10 @@ fi
 # ---------------------------------------------------------------------------
 if command -v nvim &>/dev/null; then
   log_info "Instalando plugins do Neovim via Lazy.nvim (headless)..."
-  nvim --headless "+Lazy! sync" +qa 2>/dev/null
+  # restore = versoes do lazy-lock.json do repo ("sync" atualizaria tudo e deixaria as duas maquinas diferentes)
+  nvim --headless "+Lazy! restore" +qa 2>/dev/null
+  # os parsers precisam acompanhar a versao do nvim-treesitter (senao: erro de query ao abrir o ":")
+  nvim --headless "+lua pcall(function() require('nvim-treesitter').update():wait(600000) end)" +qa 2>/dev/null
   log_ok "Plugins do Neovim instalados."
 
   MKDP_PATH="$HOME/.local/share/nvim/lazy/markdown-preview.nvim/app"

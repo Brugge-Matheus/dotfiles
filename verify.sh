@@ -8,6 +8,10 @@ echo ""
 
 ERRORS=0
 
+# Fora de um zsh interativo o asdf pode nao estar no PATH; e as versoes que valem sao as globais, nao as desta pasta
+[ -d "$HOME/.asdf/shims" ] && PATH="$HOME/.asdf/shims:$PATH"
+cd "$HOME" || exit 1
+
 # Cores
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -31,7 +35,8 @@ check_version() {
   local cmd="$2"
   
   if command -v "$cmd" &>/dev/null; then
-    version=$("$cmd" --version 2>&1 | head -1)
+    # o tmux so entende -V
+    if [ "$cmd" = tmux ]; then version=$(tmux -V); else version=$("$cmd" --version 2>&1 | head -1); fi
     echo -e "${GREEN}✅${NC} $name: $version"
   else
     echo -e "${RED}❌${NC} $name: não encontrado"
@@ -39,11 +44,23 @@ check_version() {
   fi
 }
 
+# Opcional: so uma funcionalidade depende disso, entao avisa sem contar como erro
+check_optional() {
+  if command -v "$1" &>/dev/null; then
+    echo -e "${GREEN}✅${NC} $1"
+  else
+    echo -e "${YELLOW}⚠️${NC}  $1 ausente — $2"
+  fi
+}
+
 check_symlink() {
   local name="$1"
   local path="$2"
   
-  if [ -L "$path" ]; then
+  if [ -L "$path" ] && [ ! -e "$path" ]; then
+    echo -e "${RED}❌${NC} $name: $path -> $(readlink "$path") (link quebrado)"
+    ((ERRORS++))
+  elif [ -L "$path" ]; then
     target=$(readlink "$path")
     echo -e "${GREEN}✅${NC} $name: $path -> $target"
   else
@@ -65,6 +82,16 @@ check_version "ripgrep" "rg"
 check "fd" "command -v fd"
 check "bat" "command -v bat || command -v batcat"
 check "lazygit" "command -v lazygit"
+check_optional ghostty "terminal (no macOS o app nao poe o comando no PATH fora dele)"
+check_optional yazi "gerenciador de arquivos (comando y)"
+check_optional tree-sitter "compila os parsers do nvim"
+check_optional pandoc "documentacao no nvim (<leader>cK)"
+check_optional jq "documentacao no nvim (<leader>cK)"
+check_optional trans "traducao no nvim (<leader>tp)"
+check_optional claude "traducao de documentacao no nvim (<leader>cT)"
+check_optional arduino-cli "Arduino/ESP32 no nvim (<leader>m)"
+check_optional gh "credencial do GitHub por HTTPS (git/.gitconfig)"
+check_optional htop "popup do tmux (Ctrl+b Ctrl+h)"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -75,7 +102,7 @@ check_version "asdf" "asdf"
 if command -v asdf &>/dev/null; then
   echo ""
   echo "Versões instaladas:"
-  asdf current 2>/dev/null || echo "  Nenhuma versão instalada ainda"
+  (cd "$HOME" && asdf current 2>/dev/null) || echo "  Nenhuma versão instalada ainda"
 fi
 
 echo ""
@@ -88,6 +115,7 @@ check_version "Python" "python"
 check_version "pip" "pip"
 check_version "Ruby" "ruby"
 check_version "gem" "gem"
+check_version "PHP" "php"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -100,6 +128,12 @@ check_symlink "Neovim config" "$HOME/.config/nvim"
 check_symlink "Git config" "$HOME/.gitconfig"
 check_symlink "Ghostty config" "$HOME/.config/ghostty/config"
 check_symlink "Ghostty shaders" "$HOME/.config/ghostty/shaders"
+check_symlink "Yazi config" "$HOME/.config/yazi"
+if [ "$(uname -s)" = "Darwin" ]; then
+  check_symlink "clangd config" "$HOME/Library/Preferences/clangd"
+else
+  check_symlink "clangd config" "$HOME/.config/clangd"
+fi
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
