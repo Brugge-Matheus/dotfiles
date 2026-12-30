@@ -28,4 +28,6 @@ O Thunar (gráfico) continua em `SUPER + E`. Config em `yazi/` (`yazi.toml`, `ke
 Dependências (já em `arch/packages`): `yazi`, `7zip`, `unzip`/`zip`, `libarchive` (bsdtar), `fd`, `ripgrep`, `fzf`, `ffmpegthumbnailer`, `poppler`, `jq`.
 Opcionais: `zoxide` (tecla `Z`: pular para pastas usadas), `ouch`.
 
+**macOS:** `C` e `W` usam o `fzf` no terminal no lugar do rofi, e `O` lista os apps do Mac.
+
 Notas: `C`/`E`/`W` rodam `yazi/scripts/*.sh` via `shell '… %s'` (o `%s` do Yazi = marcados, ou o item sob o cursor se nada estiver marcado). O `keymap.toml` só é lido ao abrir o Yazi: feche e abra de novo depois de mudar. Erros do `C` ficam em `/tmp/yazi-compress.log`. Nas listas do rofi vale `Ctrl+j/k` (ver `ROFI.md`).

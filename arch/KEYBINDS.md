@@ -119,10 +119,11 @@ Script: [`hypr/scripts/pip.sh`](../hypr/scripts/pip.sh).
 | Workspace (número) | Vai para o workspace **e leva o cursor junto** (só no clique; o teclado não move o mouse) |
 | App aberto (ícone, centro) | Foca a janela (vai para o workspace dela) · (botão do meio) fecha |
 | Spotify | Abre/foca o Spotify · (botão direito) play/pause |
-| CPU | Abre `btop` |
+| CPU · Memória | Abre `btop` |
+| GPU | Diagnóstico do clock da GPU Intel (`gpu-clock-check.sh`) |
 | Volume | **Esquerdo:** mutar · **Direito:** slider de volume (0–200%, marca em 100%; botão Mutar e atalho p/ o mixer) · **Meio:** `pavucontrol` · **Scroll:** ±5% **sem limite** de 100% (pode passar de 200% e distorcer) |
 | Brilho | **Clique:** slider de brilho (1–100%) · **Scroll:** ±5% |
-| Bluetooth | Abre `bluetoothctl` |
+| Bluetooth | Abre o `blueman-manager` |
 | Rede | Abre `nmtui` (config detalhada) · troca rápida no menu `SUPER + ,` |
 | Clima | Atualiza · (hover) min/máx/sensação |
 | Bateria | (hover) %, perfil de energia e tempo restante · (clique) menu de perfis (Performance/Equilibrado/Economia) |

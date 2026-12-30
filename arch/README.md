@@ -80,10 +80,11 @@ de pacotes em `packages/NN-*.txt`. A parte de **usuário** (symlinks, AUR, servi
 | `install/10-gpu-clock.sh` | **Detecta** a GPU Intel presa em 300 MHz pelo firmware (Avell A50i) e, só se houver o problema, instala a correção | ✅ |
 | `install/switch-to-networkmanager.sh` | Migra rede para NetworkManager (backend iwd) | ✅ |
 | `install.sh` (usuário) | AUR + symlinks das configs + serviços (PipeWire) | ✅ |
+| `../keyd/install.sh` | Alt+Backspace apaga palavra em todo o sistema (opcional) | ✅ |
 | `../setup.sh` | Ambiente dev: zsh + tmux + LazyVim + asdf | ✅ |
 
-> **Tema:** black minimalista com pegada dev (paleta `#0a0a0a`, ícones Papirus-Dark,
-> fonte JetBrainsMono Nerd Font). O *lockscreen* (`hyprlock`) herda um visual Tokyo Night.
+> **Tema:** "Terminal Refinado" (preto `#0b0b0c`, texto off-white, acento âmbar `#d6a84a`; ícones
+> Papirus-Dark, fonte JetBrainsMono Nerd Font), também no *lockscreen*. Ver [`THEME.md`](THEME.md).
 
 ## 🚀 Como usar (numa máquina nova)
 
@@ -107,7 +108,14 @@ sudo bash arch/install/10-gpu-clock.sh               # só age se detectar a GPU
 sudo bash arch/install/switch-to-networkmanager.sh   # opcional: rede via NetworkManager
 
 # 3) Configs de usuário (AUR + symlinks + serviços) — SEM sudo
+#    Os pacotes do AUR precisam do yay (não vem no Arch):
+sudo pacman -S --needed base-devel git
+git clone https://aur.archlinux.org/yay-bin.git /tmp/yay-bin && (cd /tmp/yay-bin && makepkg -si)
 bash arch/install.sh
+
+# Opcionais
+sudo bash arch/install/09-printing.sh                # impressora Xerox (depois do passo 3: o driver é do AUR)
+sudo bash keyd/install.sh                            # Alt+Backspace apaga palavra em todo o sistema
 
 # 4) Ambiente dev (opcional) — SEM sudo
 bash setup.sh
@@ -138,7 +146,7 @@ arch/
 │   ├── 10-gpu-clock.sh        # GPU presa em 300 MHz: detecta e corrige
 │   └── switch-to-networkmanager.sh
 ├── packages/                  # uma lista NN-*.txt (e NN-*-aur.txt) por fase
-└── scripts/                   # gen-default-wallpaper.py, thunar-minimal.sh
+└── scripts/                   # gen-default-wallpaper.py, gen-brugge-wallpaper.py, thunar-minimal.sh
 
 hypr/   → hyprland.lua, hyprlock.conf, hypridle.conf  (symlinks p/ ~/.config/hypr/)
           scripts/: lock.sh · resume-log.sh · video-reset.sh · suspend-stats.py  (ver Suspend/idle) · gpu-unlock.py · gpu-clock-check.sh  (ver GPU presa em 300 MHz) · monitors-mirror.sh (SUPER+SHIFT+M)

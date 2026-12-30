@@ -26,7 +26,7 @@ Onde está aplicado:
 | Launcher (rofi) / power menu (fuzzel) | `rofi/colors-brugge.rasi`, `fuzzel/powermenu.ini` |
 | Terminal | `ghostty/config` (paleta ANSI, sem barra de rolagem/faixa cinza) |
 | tmux / prompt | `tmux/.tmux.conf`, `starship/starship.toml` |
-| Neovim | `nvim/colors/brugge.lua` (+ lualine) — colorscheme `brugge` |
+| Neovim | `nvim/colors/brugge.lua` existe, mas o colorscheme **ativo** é o `min-darker` (`nvim/lua/plugins/themes.lua`) |
 | Apps GTK / Qt | `gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`, `qt6ct/colors/brugge.conf` |
 | mpv / qimgv / btop | `mpv/mpv.conf`, `qimgv/theme.conf`, `btop/themes/brugge.theme` |
 | Wallpaper | `python3 arch/scripts/gen-brugge-wallpaper.py` -> `~/Pictures/Wallpapers/brugge-terminal.png` |

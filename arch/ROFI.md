@@ -13,17 +13,25 @@ abre instantâneo **sem daemon**, e é totalmente temável via `.rasi`.
 
 ```
 rofi/
-├── config.rasi          # layout (quadrado, 30% largura, 6 linhas) + @import da paleta
-├── colors-ayu.rasi      # paleta ayu-dark (mesma do LazyVim) — ATIVA
+├── config.rasi          # layout (quadrado, 34% da largura) + @import da paleta
+├── colors-brugge.rasi   # paleta "Terminal Refinado" (ver THEME.md) — ATIVA
+├── colors-ayu.rasi      # paleta ayu-dark
 ├── colors-black.rasi    # paleta black minimalista
 └── scripts/
     ├── rofi-ext.sh          # lançador das extensões (chamado pelos binds)
-    └── rofi-translate.sh    # tradutor (modo script do rofi)
+    ├── rofi-cmds.sh         # aba Comandos
+    ├── rofi-windows.sh      # aba Janelas (Python)
+    ├── rofi-calc-dev.sh     # calculadora
+    ├── rofi-translate.sh    # tradutor
+    ├── rofi-clip.sh         # clipboard
+    ├── rofi-mixer.py        # mixer de volume
+    └── rofi-dispatch.sh     # executa o ">comando" nas abas Apps e Arquivos
 ```
 
 **Trocar de tema = 1 linha** no topo do `config.rasi`:
 ```rasi
-@import "colors-ayu.rasi"     /* paleta do LazyVim (ayu-dark) */
+@import "colors-brugge.rasi"  /* Terminal Refinado (ativa) */
+@import "colors-ayu.rasi"     /* ayu-dark */
 @import "colors-black.rasi"   /* black minimalista */
 ```
 

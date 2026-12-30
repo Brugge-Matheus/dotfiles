@@ -16,10 +16,11 @@ git clone dotfiles && bash setup.sh
 
 ### 2. **Atualização de Repositórios Clonados**
 Repositórios já existentes agora são atualizados (em vez de apenas pulados):
-- ✅ asdf
 - ✅ zsh-autosuggestions
 - ✅ zsh-syntax-highlighting
 - ✅ TPM (Tmux Plugin Manager)
+
+As linguagens (Node, Python, Ruby, PHP) **não** são trocadas: se já existe uma versão global no asdf, ela fica.
 
 ```bash
 # Função reutilizável:
@@ -88,7 +89,7 @@ cd ~/dotfiles
 bash setup.sh
 # → git pull (busca atualizações)
 # → Pula instalações já existentes
-# → Atualiza repositórios clonados (asdf, plugins zsh, etc)
+# → Atualiza repositórios clonados (plugins zsh, TPM)
 # → Verifica integridade de symlinks (repara se necessário)
 # → Atualiza arquivo de estado
 ```
@@ -104,7 +105,7 @@ cd ~/dotfiles
 bash setup.sh
 # → git pull (baixa as mudanças)
 # → Atualiza .tmux.conf automaticamente via symlink
-# → Atualiza plugins do tmux
+# → Deixa os plugins do nvim nas versões do lazy-lock.json (não atualiza além dele)
 ```
 
 ### Cenário 4: Segunda Máquina (Clone do Repositório)
@@ -153,7 +154,7 @@ Você pode até adicionar um cron job se quiser:
 ```bash
 # ~/.crontab
 0 9 * * 0 bash ~/dotfiles/setup.sh >> ~/dotfiles-setup.log 2>&1
-# (toda segunda às 9h, faz setup)
+# (todo domingo às 9h, faz setup)
 ```
 
 ## 📝 Logs e Debugging

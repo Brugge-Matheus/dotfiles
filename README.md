@@ -1,6 +1,7 @@
 # Dotfiles
 
 Configuração completa do ambiente de desenvolvimento com Zsh, Neovim, Tmux, Starship e mais.
+Usada em duas máquinas: **MacBook M4 Pro (macOS)** e **Avell (Arch Linux + Hyprland)**.
 
 ## 🚀 Instalação Rápida
 
@@ -13,7 +14,20 @@ bash setup.sh
 Após a instalação:
 ```bash
 exec zsh -l
+bash ~/dotfiles/verify.sh   # confere ferramentas, links e versões
 ```
+
+O `setup.sh` serve para os dois sistemas e pode ser rodado de novo sem medo. No Arch, o ambiente
+gráfico é separado: siga o [`arch/README.md`](arch/README.md).
+
+| | macOS | Arch |
+|---|---|---|
+| Pacotes | Homebrew | pacman (AUR só no `arch/install.sh`) |
+| asdf | Homebrew (>= 0.16, só shims no PATH) | clone v0.14.0 em `~/.asdf` |
+| Config do clangd | `~/Library/Preferences/clangd` | `~/.config/clangd` |
+| Yazi: `C` e `W` | `fzf` no terminal | janela do rofi |
+| Arduino | instala os cores e o Rosetta (AVR) | cores: ver [Arduino](#arduino--esp32) |
+| Desktop | — | `arch/install.sh` e `arch/install/*.sh` |
 
 ## 📦 O que está incluído
 
@@ -21,7 +35,9 @@ exec zsh -l
 - **Neovim**: Editor com Lazy.nvim e LSP servers via Mason
 - **Tmux**: Terminal multiplexer com TPM
 - **Starship**: Prompt personalizado
-- **asdf**: Gerenciador de versões para Node.js, Python, Ruby
+- **Ghostty**: Terminal, com cursor animado (shader)
+- **Yazi**: Gerenciador de arquivos no terminal (`y`) — teclas em [`arch/YAZI.md`](arch/YAZI.md)
+- **asdf**: Gerenciador de versões para Node.js, Python, Ruby, PHP
 - **Git**: Configurações globais
 
 > 🐧 **Desktop Arch Linux + Hyprland:** a configuração do ambiente gráfico (Hyprland,
@@ -35,6 +51,11 @@ O script usa [asdf](https://asdf-vm.com/) para gerenciar as seguintes ferramenta
 - **Node.js** (LTS): Para LSP servers (typescript-language-server, copilot, etc.)
 - **Python** (3.12.7): Para LSP servers (pyright, ruff) e plugins nvim
 - **Ruby** (3.3.6): Para projetos Rails
+- **PHP** (8.3.14): Para projetos Laravel/WordPress (compilado, 5 a 10 minutos)
+
+Essas versões só são instaladas se você ainda não tiver uma versão global da linguagem; o script
+não troca a que você já escolheu. Pacotes globais (`npm -g`, `gem`, `pip`) são **por versão**: ao trocar
+de versão, reinstale-os (ex.: `npm install -g yarn && asdf reshim nodejs`).
 
 ### Gerenciar versões
 
@@ -48,24 +69,31 @@ asdf install python 3.11.8
 asdf install ruby 3.2.3
 
 # Definir versão global
-asdf global nodejs 20.11.0
+asdf set -u nodejs 20.11.0   # asdf < 0.16: asdf global nodejs 20.11.0
 
 # Definir versão local (no diretório do projeto)
-asdf local python 3.11.8
+asdf set python 3.11.8          # asdf < 0.16: asdf local python 3.11.8
 ```
 
 ## 📁 Estrutura
 
 ```
 dotfiles/
-├── setup.sh           # Script de instalação
-├── .tool-versions     # Versões globais do asdf
+├── setup.sh           # Instalação (macOS e Linux)
+├── verify.sh          # Verificação pós-instalação
+├── .tool-versions     # Versões do asdf
 ├── zsh/
 │   └── .zshrc        # Configuração do Zsh
 ├── nvim/             # Neovim config (Lazy.nvim)
 ├── tmux/             # Tmux config
 ├── starship/         # Starship prompt
-└── git/              # Git config
+├── ghostty/          # Terminal + shader do cursor
+├── yazi/             # Gerenciador de arquivos no terminal
+├── clangd/           # C23 por padrão nos .c
+├── git/              # Git config
+├── docs/             # Manuais: gcc, arduino-cli, módulo Arduino do nvim
+├── arch/             # Desktop Arch + Hyprland (instalação e docs)
+└── hypr/ waybar/ rofi/ swaync/ gtk-*/ qt6ct/ mpv/ ...   # só Arch (linkados pelo arch/install.sh)
 ```
 
 ## 🔧 Neovim
@@ -82,13 +110,40 @@ Os plugins serão instalados automaticamente. O Mason instalará os LSP servers 
 ### Atalhos extras
 
 - **Traduzir** (`<leader>tp` pt-BR · `<leader>te` en): em visual traduz e **substitui** a seleção; em normal, a linha. `<leader>tP` / `<leader>tE` só **mostram** a tradução (e copiam), sem mexer no código. Também `:Translate pt|en` (`!` = só mostrar). Usa o `trans` (translate-shell), precisa de internet. Código: `nvim/lua/config/translate.lua`.
-- **C23:** o clangd usa `-std=c23` nos `.c` por padrão (`clangd/config.yaml`, linkado em `~/.config/clangd`).
+- **C23:** o clangd usa `-std=gnu23` nos `.c` por padrão (`clangd/config.yaml`, linkado em `~/.config/clangd` no Linux e `~/Library/Preferences/clangd` no macOS).
+
+- **Documentação** (`<leader>cK`): abre a doc offline (DevDocs) da palavra sob o cursor: C, Go, PHP/Laravel, Ruby/Rails. Baixa sozinha na primeira abertura. `<leader>cM` busca nas **man pages**. `<leader>cT` traduz a página aberta para pt-BR com o Claude Code (`claude`), com cache.
+- **Codificação** (`<leader>ce`): troca a codificação só do arquivo aberto.
+- **C:** o clangd sugere funções do sistema (`fork`, `waitpid`, `open`...) mesmo sem o `#include`. No Arch ele também insere o `#include`; no macOS, em `.c`, você precisa digitá-lo.
+
+### Arduino / ESP32
+
+Atalhos em `<leader>m`: `mc` compilar · `mu` compilar e gravar · `mm` monitor serial · `mb` placa · `mp` porta · `ml` bibliotecas · `mi` estado. Usa o `arduino-cli`.
+
+O `setup.sh` instala os cores no macOS. No Arch, se ainda não existirem:
+```bash
+arduino-cli core update-index && arduino-cli core install esp32:esp32 arduino:avr
+sudo usermod -aG uucp $USER   # acesso à porta serial (relogue depois)
+```
+A porta muda entre as máquinas (`/dev/ttyUSB0` no Arch, `/dev/cu.*` no Mac): escolha com `<leader>mp`.
+Detalhes: [`docs/arduino-nvim-resumo.md`](docs/arduino-nvim-resumo.md) e `docs/arduino-cli-manual.pdf`.
+
+### Plugins iguais nas duas máquinas
+
+O `nvim/lazy-lock.json` guarda as versões. Atualize (`:Lazy update`) em **uma** máquina e faça commit do arquivo. Na outra, depois do `git pull`:
+```vim
+:Lazy restore
+:TSUpdate
+```
 
 ### LSP Servers suportados
 
 - TypeScript/JavaScript: `typescript-language-server`
 - Python: `pyright`, `ruff`
-- Ruby: `solargraph`
+- Ruby: `ruby-lsp` (gem, fora do Mason: `gem install ruby-lsp && asdf reshim ruby`)
+- PHP: `intelephense`
+- Go: `gopls`
+- C/C++/Arduino: `clangd`
 - E mais via Mason
 
 ## 🖥️ Tmux
@@ -114,7 +169,7 @@ As configurações incluem salvamento automático de sessões a cada 15 minutos 
 **Como funciona internamente:**
 1. `tmux-resurrect` salva estado de sessões, windows e panes
 2. `tmux-continuum` automatiza esse salvamento a cada 15 minutos
-3. Dados são armazenados em: `~/.local/share/tmux/resurrect/`
+3. Dados são armazenados em: `~/.local/share/tmux/resurrect/` (ou `~/.tmux/resurrect/`, se essa pasta já existir)
 4. Ao iniciar tmux novamente, as sessões são restauradas automaticamente
 
 ### Keybinds principais
@@ -212,6 +267,18 @@ python --version
 # Selecione o server e pressione 'i' para instalar
 ```
 
+### Erro de "query" do treesitter (ex.: ao digitar `:`)
+
+Os parsers ficaram mais antigos que o `nvim-treesitter`. Rode `:TSUpdate` e reabra o nvim.
+
+### `No version is set for command yarn` (ou outro comando)
+
+O pacote foi instalado em outra versão da linguagem. Reinstale na atual: `npm install -g yarn && asdf reshim nodejs`.
+
+### `Found a swap file`
+
+Sobra de um nvim que fechou mal, ou o arquivo está aberto em outra janela. Se nenhum outro nvim estiver com ele, escolha `(R)ecover`, confira, e apague o swap em `~/.local/state/nvim/swap/`.
+
 ### Permissões no Ubuntu/Linux
 
 Se encontrar erros de permissão:
@@ -225,17 +292,21 @@ chsh -s $(which zsh)
 
 ## 📝 Sistemas suportados
 
-- ✅ macOS (Intel e Apple Silicon)
-- ✅ Ubuntu/Debian Linux
-- ✅ Outras distribuições Linux (com ajustes no script)
+- ✅ macOS (Apple Silicon)
+- ✅ Arch Linux
+- ⚠️ macOS Intel, Ubuntu/Debian, Fedora, openSUSE: há suporte no script, mas não é testado (faltam yazi, pandoc e outros opcionais no Linux que não é Arch)
 
 ## 🔄 Atualizar
 
 ```bash
 cd ~/dotfiles
-git pull origin main
-bash setup.sh
+git pull --ff-only
+exec zsh -l
 ```
+
+Como tudo é link simbólico, o `git pull` já aplica as configs. Rode `bash setup.sh` de novo só se entraram
+pacotes ou links novos. Faça commit e push antes de trocar de máquina e não reescreva commits já enviados:
+é isso que gera conflito entre as duas.
 
 ## 📚 Documentação adicional
 
