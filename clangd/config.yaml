@@ -1,4 +1,5 @@
 # clangd (config de usuario) — padrao quando o projeto NAO define o proprio.
+# Lido de ~/.config/clangd (Linux) ou ~/Library/Preferences/clangd (macOS); o setup.sh linka no lugar certo.
 # Sem compile_commands.json/.clangd o clangd assume C17: `nullptr`, `constexpr`, `true/false` como
 # palavras-chave, `typeof` etc. (C23) viram "undeclared identifier". Aqui o padrao dos .c passa a C23.
 # "gnu23" (e nao "c23"): e o padrao do gcc sem -std. O c23 estrito esconde parte das funcoes do sistema

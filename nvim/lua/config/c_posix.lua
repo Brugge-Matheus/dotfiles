@@ -16,7 +16,15 @@ local HEADERS = {
   "sys/sem.h", "sys/sendfile.h", "sys/shm.h", "sys/signalfd.h", "sys/socket.h", "sys/stat.h", "sys/statvfs.h",
   "sys/syscall.h", "sys/sysinfo.h", "sys/time.h", "sys/timerfd.h", "sys/times.h", "sys/types.h", "sys/uio.h",
   "sys/un.h", "sys/utsname.h", "sys/wait.h", "sys/xattr.h", "syslog.h", "termios.h", "ucontext.h", "unistd.h", "utime.h",
+  "sys/event.h", "sys/sysctl.h", -- so no macOS/BSD (kqueue...); cabecalho que nao existe no sistema e ignorado
 }
+
+--- Onde ficam os cabecalhos do sistema: no macOS nao existe /usr/include, eles vem no SDK do Xcode CLT.
+local function include_dir()
+  if vim.fn.has("mac") == 0 then return "/usr/include/" end
+  local sdk = vim.trim(vim.system({ "xcrun", "--show-sdk-path" }, { text = true }):wait().stdout or "")
+  return sdk .. "/usr/include/"
+end
 
 local primed = {} -- id do cliente -> true
 
@@ -27,9 +35,9 @@ local function prime(client, buf)
   for _, d in ipairs({ dir, client.root_dir }) do
     if #vim.fn.glob(d .. "/*.ino", true, true) > 0 then return end
   end
-  local lines = { "#define _GNU_SOURCE" }
+  local lines, inc = { "#define _GNU_SOURCE" }, include_dir()
   for _, h in ipairs(HEADERS) do
-    if vim.uv.fs_stat("/usr/include/" .. h) then
+    if vim.uv.fs_stat(inc .. h) then
       lines[#lines + 1] = ("#include <%s> // IWYU pragma: keep"):format(h)
     end
   end

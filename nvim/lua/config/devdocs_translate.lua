@@ -101,10 +101,14 @@ local function man_markdown(page, section)
     roff = vim.system(cmd, { text = true }):wait().stdout or ""
     local so = roff:match("^%.so%s+(%S+)") -- página que só aponta para outra
     if not so then break end
-    path = vim.fn.glob("/usr/share/man/" .. so .. "*")
+    -- relativo a raiz do man daquela pagina (no macOS nao e /usr/share/man)
+    path = vim.fn.glob(vim.fs.dirname(vim.fs.dirname(path)) .. "/" .. so .. "*", true, true)[1] or ""
   end
-  local r = vim.system({ "pandoc", "-f", "man", "-t", "gfm", "--wrap=none" }, { stdin = roff, text = true }):wait()
-  if r.code ~= 0 or vim.trim(r.stdout) == "" then return nil, "pandoc: " .. vim.trim(r.stderr or "") end
+  -- paginas do macOS/BSD usam mdoc (comecam com .Dd): o mandoc (nativo la) converte; o pandoc so le bem o man(7)
+  local cmd = { "pandoc", "-f", "man", "-t", "gfm", "--wrap=none" }
+  if ("\n" .. roff):match("\n%.Dd%s") and vim.fn.executable("mandoc") == 1 then cmd = { "mandoc", "-T", "markdown" } end
+  local r = vim.system(cmd, { stdin = roff, text = true }):wait()
+  if r.code ~= 0 or vim.trim(r.stdout) == "" then return nil, cmd[1] .. ": " .. vim.trim(r.stderr or "") end
   -- blocos indentados viram cercas ```c, para terem destaque de sintaxe
   local out, code, prev = { ("# %s(%s)"):format(page, section), "" }, false, ""
   for l in vim.gsplit(vim.trim(r.stdout), "\n") do

@@ -4,9 +4,9 @@
 --               já buscando pela palavra sob o cursor
 --               (em C, se a palavra for uma syscall que o DevDocs nao tem, abre o man dela)
 --   <leader>cM  man pages do sistema (C/POSIX: socket(2), printf(3)...), ver lua/config/manpages.lua
---               Requer o pacote man-pages (sudo pacman -S man-pages).
+--               Arch: requer o pacote man-pages. macOS: ja vem com o Xcode CLT.
 --
--- Requer: jq, curl e pandoc (sudo pacman -S pandoc-cli). Os docs baixam em background
+-- Requer: jq, curl e pandoc (Arch: pandoc-cli · macOS: brew install pandoc). Os docs baixam em background
 -- na 1ª abertura; veja `:DevDocs install` para os nomes/versões disponíveis.
 local docs_by_ft = {
   c = { "c" },

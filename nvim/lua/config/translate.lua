@@ -12,7 +12,7 @@ local function notify(msg, level) vim.notify(msg, level or vim.log.levels.INFO, 
 
 -- Executa o trans de forma assíncrona; cb(texto_traduzido) no loop principal.
 local function translate(text, lang, cb)
-  if vim.fn.executable("trans") == 0 then return notify("`trans` (translate-shell) não instalado", vim.log.levels.ERROR) end
+  if vim.fn.executable("trans") == 0 then return notify("`trans` não instalado (pacote translate-shell: pacman ou brew)", vim.log.levels.ERROR) end
   vim.system({ "trans", "-b", "-no-ansi", "-t", LANG[lang], "-i", "/dev/stdin" }, { stdin = text, text = true, timeout = 20000 }, function(r)
     vim.schedule(function()
       local out = vim.trim(r.stdout or "")

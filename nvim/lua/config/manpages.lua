@@ -14,6 +14,13 @@ end
 
 local C_FT = { c = true, cpp = true }
 
+--- Pastas raiz do man. No macOS as secoes 2 e 3 ficam no SDK do Xcode CLT, nao em /usr/share/man.
+local function man_roots()
+  local out = vim.fn.executable("manpath") == 1 and vim.system({ "manpath" }, { text = true }):wait().stdout or ""
+  local roots = vim.split(vim.trim(out), ":", { trimempty = true })
+  return #roots > 0 and roots or { "/usr/share/man" }
+end
+
 local function collect()
   local items, seen = {}, {}
   local function add(page, section, desc)
@@ -24,13 +31,18 @@ local function collect()
   end
   local out = vim.system({ "man", "-k", "." }, { text = true }):wait().stdout or ""
   for line in out:gmatch("[^\n]+") do
-    local page, section, desc = line:match("^(%S+)%s*%((%S-)%)%s+-%s+(.+)$")
-    if page then add(page, section, desc) end
+    -- Linux: "open (2) - desc" · macOS: "open(2), openat(2) - desc" (varios nomes por linha, as vezes com caminho)
+    local names, desc = line:match("^(.-)%s+%-%s+(.+)$")
+    for page, section in (names or ""):gmatch("([^%s,]+)%s*%(([^%s()]+)%)") do
+      if not page:find("/", 1, true) then add((page:gsub("%(%)$", "")), section, desc) end
+    end
   end
-  for _, s in ipairs({ "2", "3" }) do
-    for name in vim.fs.dir("/usr/share/man/man" .. s) do
-      local page, section = name:gsub("%.gz$", ""):match("^(.+)%.(%d%w*)$")
-      if page then add(page, section, "") end
+  for _, root in ipairs(man_roots()) do
+    for _, s in ipairs({ "2", "3" }) do
+      for name in vim.fs.dir(root .. "/man" .. s) do
+        local page, section = name:gsub("%.gz$", ""):match("^(.+)%.(%d%w*)$")
+        if page then add(page, section, "") end
+      end
     end
   end
   return items
