@@ -1,8 +1,16 @@
 # Atalhos extras (somam ao padrao do yazi). Padrao util: y copiar · x recortar · p colar · d lixeira · D apagar de vez ·
 # a criar · r renomear · . ocultos · o/Enter abrir · O abrir com (lista) · s buscar nome · S buscar conteudo · z fzf · ? ajuda
+# C e W: no Linux a lista e uma janela do rofi (--orphan); no macOS e o fzf no proprio terminal (--block).
 [[mgr.prepend_keymap]]
 on   = "C"
+for  = "linux"
 run  = "shell '$HOME/.config/yazi/scripts/compress.sh %s' --orphan"
+desc = "Compactar selecionados (zip, tar.gz, tar.zst, tar.xz, 7z)"
+
+[[mgr.prepend_keymap]]
+on   = "C"
+for  = "macos"
+run  = "shell '$HOME/.config/yazi/scripts/compress.sh %s' --block"
 desc = "Compactar selecionados (zip, tar.gz, tar.zst, tar.xz, 7z)"
 
 [[mgr.prepend_keymap]]
@@ -12,5 +20,12 @@ desc = "Descompactar numa pasta"
 
 [[mgr.prepend_keymap]]
 on   = "W"
+for  = "linux"
 run  = "shell '$HOME/.config/yazi/scripts/openwith.sh %s1' --orphan"
 desc = "Abrir com qualquer app (rofi)"
+
+[[mgr.prepend_keymap]]
+on   = "W"
+for  = "macos"
+run  = "shell '$HOME/.config/yazi/scripts/openwith.sh %s1' --block"
+desc = "Abrir com qualquer app (fzf)"

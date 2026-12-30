@@ -3,6 +3,11 @@
 # Lista os .desktop (Name) e roda pelo gtk-launch, igual ao "abrir com" do Thunar.
 set -u
 f="${1:-}"; [ -n "$f" ] || exit 1
+if [ "$(uname -s)" = "Darwin" ]; then   # macOS: lista os .app no fzf e abre com `open -a`
+  app="$(find /Applications /System/Applications ~/Applications -maxdepth 2 -name '*.app' -prune 2>/dev/null | sort -f |
+    fzf --height=60% --reverse --delimiter=/ --with-nth=-1 --prompt="abrir com> " --header="$(basename -- "$f")")" || exit 0
+  exec open -a "$app" "$f"
+fi
 declare -A id
 list="$(for d in /usr/share/applications ~/.local/share/applications /var/lib/flatpak/exports/share/applications; do
   [ -d "$d" ] || continue

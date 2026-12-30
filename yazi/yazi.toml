@@ -26,15 +26,18 @@ extract = [
 ]
 # "O" (abrir interativo) lista tambem estes
 browser = [
-  { run = 'zen-browser %s', desc = "Zen Browser", for = "unix", orphan = true },
+  { run = 'zen-browser %s', desc = "Zen Browser", for = "linux", orphan = true },
+  { run = 'open %s', desc = "Navegador padrao", for = "macos", orphan = true },
 ]
 viewer = [
-  { run = 'qimgv %s',  desc = "qimgv",  for = "unix", orphan = true },
-  { run = 'gimp %s',   desc = "GIMP",   for = "unix", orphan = true },
+  { run = 'qimgv %s',  desc = "qimgv",  for = "linux", orphan = true },
+  { run = 'gimp %s',   desc = "GIMP",   for = "linux", orphan = true },
+  { run = 'open -a Preview %s', desc = "Pre-Visualizacao", for = "macos", orphan = true },
 ]
 player = [
-  { run = 'mpv %s', desc = "mpv", for = "unix", orphan = true },
-  { run = 'vlc %s', desc = "VLC", for = "unix", orphan = true },
+  { run = 'mpv %s', desc = "mpv", for = "linux", orphan = true },
+  { run = 'vlc %s', desc = "VLC", for = "linux", orphan = true },
+  { run = 'open -a "QuickTime Player" %s', desc = "QuickTime", for = "macos", orphan = true },
 ]
 
 [open]
