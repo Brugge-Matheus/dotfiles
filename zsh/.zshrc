@@ -81,6 +81,10 @@ fi
 # asdf
 [ -f "$HOME/.asdf/asdf.sh" ] && source "$HOME/.asdf/asdf.sh"
 [ -f /opt/homebrew/opt/asdf/libexec/asdf.sh ] && source /opt/homebrew/opt/asdf/libexec/asdf.sh
+# asdf >= 0.16 (Homebrew) nao tem mais asdf.sh: basta por os shims no PATH
+if ! typeset -f asdf >/dev/null && [ -d "$HOME/.asdf/shims" ]; then
+  export PATH="$HOME/.asdf/shims:$PATH"
+fi
 
 # --- LOCALE ---
 unset LOCPATH
@@ -124,6 +128,8 @@ fi
 # Adicione configs específicas desta máquina em ~/.zshrc.local
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 
+# conda so existe no Mac: sem o if, o Arch ganharia um caminho /Users/... inutil no PATH
+if [ -d /Users/brugge-matheus/miniconda3 ]; then
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!
 __conda_setup="$('/Users/brugge-matheus/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
@@ -138,6 +144,7 @@ else
 fi
 unset __conda_setup
 # <<< conda initialize <<<
+fi
 
 # Acesse Docker Config
 alias acesse-shell='docker compose -f ~/svn/docker/erp/docker-compose.yml exec web bash'
@@ -148,4 +155,7 @@ alias acesse-rebuild='docker compose -f ~/svn/docker/erp/docker-compose.yml buil
 alias acesse-erros='docker compose -f ~/svn/docker/erp/docker-compose.yml exec web tail -f /var/log/apache2/php_errors.log'
 
 # sentry
-fpath=("/home/brugge-matheus/.local/share/zsh/site-functions" $fpath); if [[ -o interactive ]]; then if ! (( $+functions[compdef] )); then autoload -Uz compinit; compinit; fi; autoload -Uz _sentry; compdef _sentry sentry; fi
+if [ -f "$HOME/.local/share/zsh/site-functions/_sentry" ]; then
+  fpath=("$HOME/.local/share/zsh/site-functions" $fpath)
+  autoload -Uz _sentry && compdef _sentry sentry
+fi
