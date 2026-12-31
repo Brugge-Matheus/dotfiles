@@ -43,6 +43,7 @@ local function prime(client, buf)
   end
   if #lines == 1 then return end
   primed[client.id] = true
+  require("config.clangd_fix").install(client)
   client:notify("textDocument/didOpen", {
     textDocument = {
       uri = vim.uri_from_fname(vim.fn.stdpath("cache") .. "/clangd-posix.c"),
