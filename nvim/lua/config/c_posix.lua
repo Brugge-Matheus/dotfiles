@@ -19,11 +19,22 @@ local HEADERS = {
   "sys/event.h", "sys/sysctl.h", -- so no macOS/BSD (kqueue...); cabecalho que nao existe no sistema e ignorado
 }
 
---- Onde ficam os cabecalhos do sistema: no macOS nao existe /usr/include, eles vem no SDK do Xcode CLT.
+local sdk -- cache
+
+--- macOS: caminho REAL do SDK do Xcode CLT (nil no Linux). O xcrun devolve um link (MacOSX.sdk -> MacOSX27.2.sdk); com o
+--- link o clangd nao reconhece os cabecalhos como do sistema e sugere fork() sem inserir o #include (ver plugins/c.lua).
+function M.sdk_path()
+  if vim.fn.has("mac") == 0 then return nil end
+  if not sdk then
+    local out = vim.trim(vim.system({ "xcrun", "--show-sdk-path" }, { text = true }):wait().stdout or "")
+    sdk = vim.uv.fs_realpath(out) or out
+  end
+  return sdk ~= "" and sdk or nil
+end
+
+--- Onde ficam os cabecalhos do sistema: no macOS nao existe /usr/include, eles vem no SDK.
 local function include_dir()
-  if vim.fn.has("mac") == 0 then return "/usr/include/" end
-  local sdk = vim.trim(vim.system({ "xcrun", "--show-sdk-path" }, { text = true }):wait().stdout or "")
-  return sdk .. "/usr/include/"
+  return (M.sdk_path() or "") .. "/usr/include/"
 end
 
 local primed = {} -- id do cliente -> true

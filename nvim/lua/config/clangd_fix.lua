@@ -1,5 +1,5 @@
 -- Conserta duas falhas das respostas do clangd em C (instalado por config/c_posix.lua, so fora de projetos Arduino):
---   1. Ao aceitar pthread_mutex_t, sigset_t, struct timeval, EINTR... ele insere o cabecalho INTERNO da glibc onde o nome
+--   1. Ao aceitar pthread_mutex_t, sigset_t, struct timeval, EINTR... ele insere o cabecalho INTERNO (glibc ou Apple) onde o nome
 --      foi declarado (<bits/pthreadtypes.h>), que nao pode ser incluido direto. Aqui vira o publico (<pthread.h>), e nada
 --      e inserido se o arquivo ja o inclui. Vale tambem para a acao de codigo "Include <...>".
 --   2. Ele nao sugere varias palavras-chave do C (_Thread_local, _Atomic, _Static_assert, typeof...).
@@ -33,6 +33,37 @@ for _, t in ipairs({ "clock_t", "clockid_t", "time_t", "timer_t", "struct_tm", "
   PUBLIC["bits/types/" .. t .. ".h"] = "time.h"
 end
 
+-- macOS: os internos da Apple seguem outro padrao (sys/_types/_pid_t.h, _stdio.h, sys/signal.h...)
+local MAC = {
+  ["sys/signal.h"] = "signal.h", ["sys/errno.h"] = "errno.h", ["sys/fcntl.h"] = "fcntl.h", ["sys/semaphore.h"] = "semaphore.h",
+  ["sys/dirent.h"] = "dirent.h", ["sys/spawn.h"] = "spawn.h", ["sys/aio.h"] = "aio.h", ["sys/unistd.h"] = "unistd.h",
+  ["sys/stdio.h"] = "stdio.h", ["sys/termios.h"] = "termios.h", ["sys/ttycom.h"] = "sys/ioctl.h", ["sys/filio.h"] = "sys/ioctl.h",
+  ["sys/sockio.h"] = "sys/ioctl.h", ["sys/ioccom.h"] = "sys/ioctl.h", ["sys/_select.h"] = "sys/select.h",
+  ["sys/_endian.h"] = "arpa/inet.h", ["sys/syslimits.h"] = "limits.h", ["machine/limits.h"] = "limits.h",
+  ["net/if_var.h"] = "net/if.h", ["netinet6/in6.h"] = "netinet/in.h", ["arm/_mcontext.h"] = "signal.h", ["arm/types.h"] = "sys/types.h",
+  ["pthread/sched.h"] = "sched.h", ["pthread/pthread_impl.h"] = "pthread.h", ["pthread/qos.h"] = "pthread.h",
+  ["malloc/_malloc.h"] = "stdlib.h", ["malloc/_malloc_type.h"] = "stdlib.h",
+  ["_abort.h"] = "stdlib.h", ["_ctermid.h"] = "unistd.h", ["_locale_posix2008.h"] = "locale.h",
+  ["__float_float.h"] = "float.h", ["__stddef_unreachable.h"] = "stddef.h",
+  ["_types/_locale_t.h"] = "locale.h", ["_types/_nl_item.h"] = "langinfo.h",
+}
+-- sys/_types/_NOME.h; os que faltam aqui (pid_t, mode_t, size_t...) saem de <sys/types.h>
+local MAC_TYPES = {
+  sigset_t = "signal.h", sigaltstack = "signal.h", ucontext = "signal.h", timeval = "sys/time.h", timespec = "time.h",
+  time_t = "time.h", clock_t = "time.h", socklen_t = "sys/socket.h", sa_family_t = "sys/socket.h", iovec_t = "sys/uio.h",
+  in_addr_t = "netinet/in.h", in_port_t = "netinet/in.h", fd_def = "sys/select.h", fd_set = "sys/select.h",
+  s_ifmt = "sys/stat.h", filesec_t = "sys/stat.h", seek_set = "unistd.h", va_list = "stdarg.h", errno_t = "errno.h",
+  mbstate_t = "wchar.h", wint_t = "wchar.h", uuid_t = "uuid/uuid.h", mach_port_t = "mach/mach.h", null = "stddef.h",
+  offsetof = "stddef.h", ptrdiff_t = "stddef.h", wchar_t = "stddef.h", posix_vdisable = "unistd.h",
+  fsblkcnt_t = "sys/statvfs.h", fsfilcnt_t = "sys/statvfs.h", graftdmg_un = "sys/mount.h", mount_t = "sys/mount.h",
+}
+
+local function mac_header(h)
+  local t = h:match("^sys/_types/_(.+)%.h$")
+  return MAC[h] or (t and (MAC_TYPES[t] or "sys/types.h")) or (h:match("^sys/_pthread/") and "pthread.h")
+    or h:match("^_([%w]+%.h)$") -- _stdio.h -> stdio.h
+end
+
 local KEYWORDS = {
   "_Alignas", "_Alignof", "_Atomic", "_BitInt", "_Bool", "_Complex", "_Generic", "_Noreturn", "_Static_assert",
   "_Thread_local", "alignas", "alignof", "constexpr", "nullptr", "static_assert", "thread_local", "typeof", "typeof_unqual",
@@ -41,6 +72,7 @@ local KEYWORDS = {
 -- Cabecalho publico de `h`; false = interno sem publico conhecido; nil = `h` nao e interno (nao mexer)
 local function public_header(h)
   if PUBLIC[h] ~= nil then return PUBLIC[h] end
+  if vim.fn.has("mac") == 1 then return mac_header(h) end
   if not h:match("^bits/") then return nil end
   local f = io.open("/usr/include/" .. h)
   if not f then return nil end -- ex.: os bits/ da libstdc++, que o clangd ja resolve

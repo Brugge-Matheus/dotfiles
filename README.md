@@ -115,7 +115,7 @@ Os plugins serão instalados automaticamente. O Mason instalará os LSP servers 
 
 - **Documentação** (`<leader>cK`): abre a doc offline (DevDocs) da palavra sob o cursor: C, Go, PHP/Laravel, Ruby/Rails. Baixa sozinha na primeira abertura. `<leader>cM` busca nas **man pages**. `<leader>cT` traduz a página aberta para pt-BR com o Claude Code (`claude`), com cache.
 - **Codificação** (`<leader>ce`): troca a codificação só do arquivo aberto.
-- **C:** o clangd sugere funções do sistema (`fork`, `waitpid`, `open`...) mesmo sem o `#include`. No Arch ele também insere o `#include`; no macOS, em `.c`, você precisa digitá-lo.
+- **C:** o clangd sugere funções do sistema (`fork`, `waitpid`, `open`...) e insere o `#include` certo ao aceitar, nos dois sistemas. Também sugere palavras-chave (`_Atomic`, `typeof`, `_Thread_local`...).
 
 ### Arduino / ESP32
 

@@ -12,6 +12,8 @@ return {
           root_dir = function(bufnr, on_dir)
             require("arduino").clangd_root_dir(bufnr, on_dir)
           end,
+          -- macOS: SDK sem link simbolico, senao o clangd nao insere o #include (nil no Linux)
+          cmd_env = { SDKROOT = require("config.c_posix").sdk_path() },
           cmd = {
             "clangd",
             "--background-index",
