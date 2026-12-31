@@ -25,6 +25,7 @@ gráfico é separado: siga o [`arch/README.md`](arch/README.md).
 | Pacotes | Homebrew | pacman (AUR só no `arch/install.sh`) |
 | asdf | Homebrew (>= 0.16, só shims no PATH) | clone v0.14.0 em `~/.asdf` |
 | Config do clangd | `~/Library/Preferences/clangd` | `~/.config/clangd` |
+| Ghostty: ajustes próprios | `ghostty/macos.conf` | — |
 | Yazi: `C` e `W` | `fzf` no terminal | janela do rofi |
 | Arduino | instala os cores e o Rosetta (AVR) | cores: ver [Arduino](#arduino--esp32) |
 | Desktop | — | `arch/install.sh` e `arch/install/*.sh` |

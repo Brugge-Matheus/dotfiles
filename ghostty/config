@@ -79,3 +79,6 @@ custom-shader = shaders/cursor_warp.glsl
 # Anima so a janela com foco (o padrao). 'always' fazia TODAS as janelas
 # redesenharem sem parar (eDP-1 a 144 Hz) e deixava a digitacao lenta.
 custom-shader-animation = true
+
+# Ajustes por sistema (o "?" ignora se o arquivo nao existir): no macOS aponta para ghostty/macos.conf
+config-file = ?os.conf

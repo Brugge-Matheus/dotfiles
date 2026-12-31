@@ -131,6 +131,7 @@ check_symlink "Ghostty shaders" "$HOME/.config/ghostty/shaders"
 check_symlink "Yazi config" "$HOME/.config/yazi"
 if [ "$(uname -s)" = "Darwin" ]; then
   check_symlink "clangd config" "$HOME/Library/Preferences/clangd"
+  check_symlink "Ghostty (ajustes do Mac)" "$HOME/.config/ghostty/os.conf"
 else
   check_symlink "clangd config" "$HOME/.config/clangd"
 fi

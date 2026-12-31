@@ -817,6 +817,7 @@ safe_link "$DOTFILES_DIR/git/.gitconfig"         "$HOME/.gitconfig"
 # Ghostty
 safe_link "$DOTFILES_DIR/ghostty/config"         "$HOME/.config/ghostty/config"
 safe_link "$DOTFILES_DIR/ghostty/shaders"        "$HOME/.config/ghostty/shaders"   # cursor_warp.glsl (cursor animado)
+[ "$OS" = "macos" ] && safe_link "$DOTFILES_DIR/ghostty/macos.conf" "$HOME/.config/ghostty/os.conf"   # ajustes so do Mac
 
 # ---------------------------------------------------------------------------
 # TPM Plugins — instala headless após symlinks (precisa do .tmux.conf)
