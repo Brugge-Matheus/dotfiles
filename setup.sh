@@ -191,6 +191,14 @@ install_macos_deps() {
     brew install --cask ghostty || log_warn "Falha ao instalar o Ghostty"
   fi
 
+  # Repeticao de tecla (hjkl segurado): equivale ao repeat_rate/repeat_delay do hypr/hyprland.lua.
+  # Unidade de ~16,7 ms: 1 = 60/s (o passo seguinte, 2, ja cai para 30/s) e 15 = 250 ms ate comecar.
+  log_info "Ajustando a repetição de tecla..."
+  defaults write -g KeyRepeat -int 1
+  defaults write -g InitialKeyRepeat -int 15
+  # aplica ja; sem isto so valeria no proximo login
+  hidutil property --set '{"HIDKeyRepeat":16666667,"HIDInitialKeyRepeat":250000000}' &>/dev/null || true
+
   # Rosetta 2: o avr-gcc do core arduino:avr (Uno/Nano) só existe em x86_64 no macOS.
   # O ESP32 tem toolchain arm64 nativa e não precisa disso.
   if [ "$(uname -m)" = "arm64" ] && ! /usr/bin/pgrep -q oahd 2>/dev/null; then
