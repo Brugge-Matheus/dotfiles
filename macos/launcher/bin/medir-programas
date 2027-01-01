@@ -1,0 +1,136 @@
+#!/usr/bin/python3
+"""Programas que mais usam a CPU e a GPU, para os paineis que abrem ao passar o mouse na barra (tr-cpu e tr-gpu).
+
+medir-programas            fica rodando (o init.luau do OmniWM inicia): mede so enquanto o mouse esta na barra
+medir-programas cpu|gpu    mede uma vez e mostra, para conferir
+Mesma ideia da waybar (cpu-status.py/gpu-status.py): processos do mesmo programa somados, na escala da maquina inteira.
+Nao precisa de sudo.
+"""
+import ctypes, fcntl, json, os, re, subprocess, sys, time
+
+TOP, EVERY = 6, 2           # programas na lista; segundos entre medidas
+BAR = 34                    # altura da barra, em pontos
+CLI = "/opt/homebrew/bin/omniwmctl"
+
+
+class Point(ctypes.Structure):
+    _fields_ = [("x", ctypes.c_double), ("y", ctypes.c_double)]
+
+
+def pointer():
+    """funcao que diz se o mouse esta na altura da barra (nao precisa de permissao)"""
+    lib = ctypes.CDLL("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices")
+    lib.CGEventCreate.restype, lib.CGEventCreate.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
+    lib.CGEventGetLocation.restype, lib.CGEventGetLocation.argtypes = Point, [ctypes.c_void_p]
+    lib.CFRelease.argtypes = [ctypes.c_void_p]
+
+    def on_bar():
+        event = lib.CGEventCreate(None)
+        y = lib.CGEventGetLocation(event).y
+        lib.CFRelease(event)
+        return 0 <= y <= BAR
+    return on_bar
+
+
+def out(*argv):
+    return subprocess.run(argv, capture_output=True, text=True, errors="replace").stdout
+
+
+def app_name(path):
+    """Zen.app/.../plugin-container -> Zen; .../claude/versions/2.1.0 -> claude; /usr/sbin/coreaudiod -> coreaudiod"""
+    m = re.search(r"/([^/]+)\.app/", path)
+    if m:
+        return m[1]
+    parts = [p for p in path.split("/") if p]
+    while len(parts) > 1 and re.fullmatch(r"v?[\d.]+|versions|bin", parts[-1]):
+        parts.pop()
+    return parts[-1].lstrip("-") if parts else "?"
+
+
+def processes():
+    """{pid: (segundos de CPU, caminho)}"""
+    found = {}
+    for l in out("/bin/ps", "-Aww", "-o", "pid=,time=,comm=").splitlines():
+        p = l.split(None, 2)
+        if len(p) == 3:
+            t = 0.0
+            for part in re.split("[:-]", p[1].replace(",", ".")):
+                t = t * 60 + float(part)
+            found[p[0]] = (t, p[2])
+    return found
+
+
+def cpu():
+    return {k: v[0] for k, v in processes().items()}, os.cpu_count()
+
+
+def gpu():
+    """O driver guarda, por processo, o tempo de GPU ja usado (em ns)."""
+    used, pid = {}, None
+    for l in out("/usr/sbin/ioreg", "-r", "-c", "AGXAccelerator", "-l", "-w0").splitlines():
+        if "+-o " in l:                     # comeca outro cliente: as duas linhas dele vem em qualquer ordem
+            pid, pending = None, 0
+        elif '"IOUserClientCreator"' in l:
+            m = re.search(r'"pid (\d+),', l)
+            pid = m and m[1]
+            if pid:
+                used[pid] = used.get(pid, 0) + pending
+        elif '"AppUsage"' in l:
+            ns = sum(int(n) for n in re.findall(r'"accumulatedGPUTime"=(\d+)', l)) / 1e9
+            if pid:
+                used[pid] = used.get(pid, 0) + ns
+            else:
+                pending = ns
+    return used, 1
+
+
+def snapshot():
+    return {"cpu": cpu(), "gpu": gpu()}, time.monotonic()
+
+
+def ranking(kind, old, new):
+    """[["nome", porcentagem], ...] entre duas leituras"""
+    (before, t0), (after, t1) = old, new
+    names, apps = processes(), {}
+    used, units = after[kind]
+    for pid, total in used.items():
+        delta = total - before[kind][0].get(pid, total)
+        if delta > 0 and pid in names:
+            name = app_name(names[pid][1])
+            apps[name] = apps.get(name, 0) + delta / (t1 - t0) / units * 100
+    top = sorted(apps.items(), key=lambda x: -x[1])[:TOP]
+    return [[n, round(v, 1)] for n, v in top if v >= 0.1]
+
+
+def watch():
+    lock = open(os.path.join(os.environ.get("TMPDIR", "/tmp"), "medir-programas.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return                              # ja ha uma copia (o init.luau e recarregado a cada edicao)
+    parent, on_bar, old = os.getppid(), pointer(), None
+    while os.getppid() == parent:
+        if not on_bar():
+            old = None
+            time.sleep(0.25)
+            continue
+        if old is None:                     # acabou de chegar: a primeira lista sai logo
+            old = snapshot()
+            time.sleep(0.5)
+        new = snapshot()
+        for kind in ("cpu", "gpu"):
+            subprocess.run([CLI, "shell", "trigger", "tr-" + kind, "programas",
+                            json.dumps(ranking(kind, old, new), ensure_ascii=False)], capture_output=True)
+        old = new
+        for _ in range(EVERY * 4):
+            time.sleep(0.25)
+            if not on_bar():
+                break
+
+
+if len(sys.argv) > 1:
+    first = snapshot()
+    time.sleep(1)
+    print(ranking(sys.argv[1], first, snapshot()))
+else:
+    watch()

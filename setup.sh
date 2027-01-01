@@ -171,7 +171,7 @@ install_macos_deps() {
     arduino-cli picocom
     gh htop tree-sitter-cli    # tree-sitter: compila os parsers do nvim
     pandoc jq translate-shell  # nvim: documentacao offline (<leader>cK) e traducao (<leader>tp)
-    yazi sevenzip
+    yazi sevenzip btop
   )
 
   for pkg in "${BREW_PACKAGES[@]}"; do
@@ -826,6 +826,14 @@ safe_link "$DOTFILES_DIR/git/.gitconfig"         "$HOME/.gitconfig"
 safe_link "$DOTFILES_DIR/ghostty/config"         "$HOME/.config/ghostty/config"
 safe_link "$DOTFILES_DIR/ghostty/shaders"        "$HOME/.config/ghostty/shaders"   # cursor_warp.glsl (cursor animado)
 [ "$OS" = "macos" ] && safe_link "$DOTFILES_DIR/ghostty/macos.conf" "$HOME/.config/ghostty/os.conf"   # ajustes so do Mac
+
+# ---------------------------------------------------------------------------
+# Desktop do Mac (OmniWM, barra, atalhos, inicio no login) — ver macos/README.md
+# ---------------------------------------------------------------------------
+if [ "$OS" = "macos" ]; then
+  log_info "Configurando o desktop do Mac..."
+  bash "$DOTFILES_DIR/macos/install.sh" || ERRORS+=("Desktop do Mac incompleto — rode: $DOTFILES_DIR/macos/install.sh")
+fi
 
 # ---------------------------------------------------------------------------
 # TPM Plugins — instala headless após symlinks (precisa do .tmux.conf)

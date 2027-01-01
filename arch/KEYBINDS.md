@@ -3,6 +3,7 @@
 > Documentação viva de todos os atalhos do desktop. Atualizada conforme as fases.
 > **Tecla modificadora principal:** `SUPER` = tecla Windows (⊞).
 > Fonte da verdade: [`hypr/hyprland.lua`](../hypr/hyprland.lua).
+> No Mac: [`macos/KEYBINDS.md`](../macos/KEYBINDS.md).
 
 **Legenda:** ✅ ativo · ⏳ pendente (app ainda não instalado/configurado) · 🔜 planejado
 

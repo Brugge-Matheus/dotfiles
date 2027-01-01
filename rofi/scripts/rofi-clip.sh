@@ -21,7 +21,7 @@ set -u
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/rofi-clip"
 THUMBS="$CACHE/thumbs"
 MAX=300        # linhas na lista
-THUMB_N=40     # miniaturas de imagem (as mais novas)
+THUMB_N="${ROFI_CLIP_THUMBS:-40}"     # miniaturas de imagem (as mais novas); 0 no Mac, que nao as mostra
 mkdir -p "$THUMBS"
 
 ICON=$(printf '\uf0ea')    # U+F0EA clipboard/paste (rotulo da aba), gerado em runtime como nos outros modos

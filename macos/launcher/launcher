@@ -1,0 +1,207 @@
+#!/usr/bin/env bash
+# =====================================================================
+#  launcher — o rofi do Arch no Mac: fzf no terminal suspenso do OmniWM (Ghostty embutido).
+#  O zsh/.zshrc troca o shell desse terminal por este script; ele fica vivo e Esc so esconde, entao reabre na hora.
+#
+#  Nao reescreve as funcoes: roda os MESMOS scripts de rofi/scripts e traduz o protocolo do modo script do rofi
+#  (ROFI_RETV / ROFI_INFO / "texto\0info\x1fVALOR"; nao imprimir nada = fechar) para o fzf. O que e diferente no Mac:
+#    bin/        comandos do Linux que eles chamam (hyprctl, cliphist, wl-copy, setsid, ghostty -e)
+#    actions.sh  lista da aba Comandos     menu.sh  menu do SUPER + .
+#    apps.sh, files.sh  abas que no rofi eram nativas ou plugin
+#
+#  Uso: launcher --open [aba]   abre, troca de aba ou fecha (usado pelos atalhos do omniwm/init.luau)
+#       launcher                roda o fzf no terminal atual
+#  Abas: apps files cmds win calc trans clip (e menu) — Tab / Shift+Tab. Atalhos e comandos: macos/KEYBINDS.md
+# =====================================================================
+set -u
+SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/$(basename "${BASH_SOURCE[0]}")"
+DIR="${SELF%/*}"
+# os scripts usam sed/tac do GNU; a janela pode abrir sem o PATH e o idioma do shell de login
+B="${HOMEBREW_PREFIX:-/opt/homebrew}"
+export PATH="$DIR/bin:$B/opt/coreutils/libexec/gnubin:$B/opt/gnu-sed/libexec/gnubin:$B/bin:$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# UTF-8 para os acentos, mas numeros com ponto: em pt_BR o qalc le a virgula como decimal e round(x, 2) sai errado
+unset LC_ALL __CFBundleIdentifier; export LANG=pt_BR.UTF-8 LC_NUMERIC=C
+export SCRIPTS="$DIR/../../rofi/scripts" ROFI_CLIP_THUMBS=0 ROFI_STANDALONE=1 ROFI_CMDS_ACTIONS="$DIR/actions.sh"
+export RUN="${LAUNCHER_RUN:-${TMPDIR:-/tmp}/launcher-$UID}"
+TABS="apps files cmds win calc trans clip"     # ordem do rofi; "menu" (SUPER + .) fica fora da barra
+HIDE="execute-silent(omniwmctl command toggle-quake-terminal)+clear-query"
+
+tab_info() {   # define SCRIPT, ICON, NAME (campo de busca), TAB_NAME (barra de baixo) e HELP (linha de dica) da aba
+  TAB_NAME=""
+  case "$1" in
+    menu)  SCRIPT="$DIR/menu.sh";               ICON=$'\xef\x80\x8a'; NAME="Escolha uma função…"
+           HELP="Enter abre · Tab vai para as abas" ;;
+    apps)  SCRIPT="$DIR/apps.sh";               ICON=$'\xef\x80\x89'; NAME="Buscar app…"; TAB_NAME="Apps"
+           HELP="Enter abre · >comando roda · Tab troca de aba" ;;
+    files) SCRIPT="$DIR/files.sh";              ICON=$'\xef\x81\xbc'; NAME="Buscar nesta pasta…"; TAB_NAME="Arquivos"
+           HELP="← pasta acima · Ctrl+O abrir com · Ctrl+T ocultos" ;;
+    cmds)  SCRIPT="$SCRIPTS/rofi-cmds.sh";      ICON=$'\xef\x84\xa0'; NAME="Buscar ação ou >comando…"; TAB_NAME="Comandos"
+           HELP=">comando roda · >t comando abre no terminal" ;;
+    win)   SCRIPT="$SCRIPTS/rofi-windows.sh";   ICON=$'\xef\x8b\x90'; NAME="Buscar janela…"; TAB_NAME="Janelas"
+           HELP="Enter foca · nome >close · >term · >kill · >kill PID" ;;
+    calc)  SCRIPT="$SCRIPTS/rofi-calc-dev.sh";  ICON=$'\xef\x87\xac'; NAME="Conta ou nome = expr…"; TAB_NAME="Cálculo"
+           HELP="Enter calcula e copia · Ctrl+X apaga a linha · rm nome · clear · clear vars" ;;
+    trans) SCRIPT="$SCRIPTS/rofi-translate.sh"; ICON=$'\xef\x86\xab'; NAME="Texto para traduzir…"; TAB_NAME="Tradutor"
+           HELP="Enter traduz para PT e EN · ↑↓ Enter copia · >clear limpa" ;;
+    clip)  SCRIPT="$SCRIPTS/rofi-clip.sh";      ICON=$'\xef\x83\xaa'; NAME="Buscar no que foi copiado…"; TAB_NAME="Copiados"
+           HELP="Enter copia de volta · Ctrl+X apaga · >del texto · >clear apaga tudo" ;;
+    *) return 1 ;;
+  esac
+}
+current() { local t; t="$(cat "$RUN/tab" 2>/dev/null)"; tab_info "$t" 2>/dev/null || t=apps; echo "$t"; }
+
+# call <aba> <retv> <info> <texto>: roda o script e separa a mensagem ($RUN/msg) das linhas ($RUN/list = info TAB texto)
+# Retorna 1 se ele nao imprimiu nada (no rofi: fechar).
+call() {
+  tab_info "$1" || return 1
+  ROFI_RETV="$2" ROFI_INFO="$3" "$SCRIPT" "$4" 2>/dev/null | tr '\000' '\001' |
+    gawk -v msg="$RUN/msg" -v list="$RUN/list" -v icon="$ICON" '
+      function rgb(h) { return sprintf("\033[38;2;%d;%d;%dm", strtonum("0x" substr(h,1,2)), strtonum("0x" substr(h,3,2)), strtonum("0x" substr(h,5,2))) }
+      function plain(s) { gsub(/&lt;/, "<", s); gsub(/&gt;/, ">", s); gsub(/&amp;/, "\\&", s); return s }
+      function pango(s) {
+        gsub(/<b>/, "\033[1m", s); gsub(/<\/b>/, "\033[22m", s); gsub(/<\/span>/, "\033[39m", s)
+        while (match(s, /<span foreground="#[0-9a-fA-F]+">/))
+          s = substr(s, 1, RSTART - 1) rgb(substr(s, RSTART + 19, 6)) substr(s, RSTART + RLENGTH)
+        return plain(s)
+      }
+      BEGIN { printf "" > msg; printf "" > list }
+      /^\001/ {
+        split(substr($0, 2), o, "\037")
+        if (o[1] == "markup-rows") markup = (o[2] == "true")
+        if (o[1] == "message") print (markup ? plain(o[2]) : o[2]) > msg
+        next
+      }
+      {
+        text = $0; info = ""; skip = 0
+        if (i = index($0, "\001")) {
+          text = substr($0, 1, i - 1); n = split(substr($0, i + 1), o, "\037")
+          for (k = 1; k < n; k += 2) { if (o[k] == "info") info = o[k + 1]; if (o[k] == "nonselectable") skip = 1 }
+        }
+        if (skip) next
+        if (index(text, icon " ") == 1) text = icon " " substr(text, length(icon) + 1)   # glifo largo: nao encostar no texto
+        gsub(/\t/, " ", text); gsub(/\t/, " ", info)
+        print info "\t" (markup ? pango(text) : text) > list
+      }
+      END { exit NR == 0 }'
+}
+
+# acoes do fzf que mostram o que o call deixou em $RUN
+SHOW="transform-header(cat '$RUN/msg'; echo ' ')+reload-sync(cat '$RUN/list')+clear-query+first"
+
+DIM=$'\033[38;2;138;138;143m' GOLD=$'\033[38;2;214;168;74m' OFF=$'\033[0m'
+
+tabbar() {     # <aba>: todas as abas numa linha, de ponta a ponta, com o mesmo espaco entre elas
+  local t cols used=0 n=0 free gap bar="" color
+  cols="${FZF_COLUMNS:-$(stty size </dev/tty 2>/dev/null | cut -d' ' -f2)}"
+  for t in $TABS; do tab_info "$t"; used=$((used + ${#TAB_NAME} + 3)); n=$((n + 1)); done
+  free=$((${cols:-100} - 4 - used)); [ $free -lt $((n - 1)) ] && free=$((n - 1))
+  for t in $TABS; do
+    tab_info "$t"; n=$((n - 1)); color="$DIM"; [ "$t" = "$1" ] && color="$GOLD"
+    bar+="$color$ICON  $TAB_NAME$OFF"
+    [ $n -gt 0 ] && { gap=$((free / n)); free=$((free - gap)); bar+="$(printf '%*s' $gap '')"; }
+  done
+  printf '\n%s' "$bar"
+}
+
+render() {     # prepara campo de busca, dica e barra de abas; $RUN/list ja pronto
+  local dir=""
+  tabbar "$1" > "$RUN/footer"; tab_info "$1"
+  [ "$1" = files ] && dir="$(cat "$RUN/msg")   "
+  printf '%s%s%s%s\n' "$dir" "$DIM" "$HELP" "$OFF" > "$RUN/msg"
+  printf '%s  ' "$ICON" > "$RUN/prompt"; printf '%s' "$NAME" > "$RUN/ghost"
+}
+
+switch() {     # <aba> [retv]
+  echo "$1" > "$RUN/tab"; call "$1" "${2:-0}" "" ""; render "$1"
+  echo "transform-prompt(cat '$RUN/prompt')+transform-ghost(cat '$RUN/ghost')+transform-footer(cat '$RUN/footer')+$SHOW"
+}
+
+act() {        # <retv> <info> <texto>: resultado vira acoes do fzf
+  local tab; tab="$(current)"
+  if call "$tab" "$1" "$2" "$3"; then
+    [ "$(current)" = "$tab" ] && echo "$SHOW"   # trocou de aba enquanto traduzia: nao atropela
+  else
+    echo "$HIDE"
+  fi
+}
+
+visible() {    # o terminal suspenso esta na tela? (janela do OmniWM na camada 3)
+  /usr/bin/osascript -l JavaScript -e 'ObjC.import("CoreGraphics");
+    const l = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1, 0)));
+    l.some(w => w.kCGWindowOwnerName == "OmniWM" && w.kCGWindowLayer == 3)' 2>/dev/null | grep -q true
+}
+
+post() { curl -fsS -m 3 --unix-socket "$RUN/fzf.sock" http://fzf -d "$1" 2>/dev/null; }
+
+case "${1:-}" in
+  --open)
+    mkdir -p "$RUN"; cur="$(current)"; want="${2:-$cur}"
+    tab_info "$want" || { echo "abas: menu $TABS" >&2; exit 2; }
+    if visible; then
+      if [ "$want" = "$cur" ]; then omniwmctl command toggle-quake-terminal >/dev/null; else post "transform('$SELF' --switch $want)"; fi
+    else
+      retv=0; [ "${2:-}" = files ] && retv=15      # atalho direto: comeca na home
+      post "transform('$SELF' --switch $want $retv)" || echo "$want" > "$RUN/tab"   # ainda nao rodou: comeca nessa aba
+      omniwmctl command toggle-quake-terminal >/dev/null
+    fi
+    exit 0 ;;
+  --tabbar) tabbar "$(current)"; exit 0 ;;
+  --switch) switch "$2" "${3:-0}"; exit 0 ;;
+  --cycle)  # proxima / anterior
+    set -- "$2" $TABS; way="$1"; shift; n=$#; i=1; cur="$(current)"
+    for t in "$@"; do [ "$t" = "$cur" ] && break; i=$((i + 1)); done
+    [ $i -gt $n ] && { [ "$way" = next ] && i=0 || i=1; }      # veio do menu: primeira ou ultima
+    if [ "$way" = next ]; then i=$((i % n + 1)); else i=$(((i + n - 2) % n + 1)); fi
+    switch "${!i}"; exit 0 ;;
+  --enter)  # <texto digitado> <info> <linha>
+    tab="$(current)"
+    case "$tab" in
+      calc|trans) if [ -n "$2" ]; then retv=2; else retv=1; fi ;;
+      *)          case "$2" in *\>*) retv=2 ;; *) if [ -n "$3" ]; then retv=1; else retv=2; fi ;; esac ;;
+    esac
+    case "$3" in tab:*) [ $retv = 1 ] && { switch "${3#tab:}"; exit 0; } ;; esac
+    if [ $retv = 1 ]; then [ -n "$3" ] && act 1 "$3" "$4"
+    elif [ "$tab" = trans ]; then          # usa a internet: roda em segundo plano, sem travar a janela
+      printf '%s' "$2" > "$RUN/query"; echo "change-header(traduzindo…
+ )+bg-transform('$SELF' --typed)"
+    else act 2 "" "$2"; fi
+    exit 0 ;;
+  --typed) act 2 "" "$(cat "$RUN/query")"; exit 0 ;;
+  --delete) # Ctrl+X: <info> <linha>
+    case "$(current)" in
+      calc) act 10 "$2" "$3" ;;
+      clip) [ -n "$2" ] && { echo "$2" | cliphist delete; switch clip; } ;;
+    esac
+    exit 0 ;;
+  --key)    # <aba> <retv> <info> <linha>: tecla que so vale numa aba
+    [ "$(current)" = "$2" ] && act "$3" "$4" "$5"; exit 0 ;;
+  "") ;;
+  *) sed -n '2,15p' "$SELF"; exit 2 ;;
+esac
+
+printf '\033]2;launcher\007'
+mkdir -p "$RUN"; rm -f "$RUN/fzf.sock"
+trap 'exit 0' HUP TERM INT
+# --disabled + change: quem filtra e o change, que ignora o texto depois do > (e nao filtra calculadora nem tradutor)
+filter="read -r t < '$RUN/tab'; case \$t in calc|trans) ;; *) q={q}; printf %s \"\${q%%>*}\" ;; esac"
+while :; do   # se o fzf cair, volta; fechar o terminal encerra tudo
+  tab="$(current)"; switch "$tab" >/dev/null
+  fzf --with-shell '/bin/sh -c' --listen "$RUN/fzf.sock" --disabled --ansi --delimiter '\t' --with-nth 2 \
+    --layout reverse --no-info --no-multi --cycle --prompt "$(cat "$RUN/prompt")" --ghost "$(cat "$RUN/ghost")" \
+    --pointer ' ' --gutter ' ' --highlight-line --padding 1,2 --input-border line \
+    --header "$(cat "$RUN/msg"; echo " ")" --footer "$(cat "$RUN/footer")" --footer-border line \
+    --color 'bg:#0b0b0c,fg:#e7e7e6,query:#e7e7e6,prompt:#d6a84a,pointer:#d6a84a,header:#eac884' \
+    --color 'border:#30303a,footer:#55555a,ghost:#55555a' \
+    --color 'bg+:#16161a,fg+:#eac884,gutter:#0b0b0c,hl:#d6a84a,hl+:#d6a84a,scrollbar:#30303a' \
+    --bind "start,resize:transform-footer('$SELF' --tabbar)" \
+    --bind "change:transform-search($filter)" \
+    --bind "tab:transform('$SELF' --cycle next),shift-tab:transform('$SELF' --cycle prev)" \
+    --bind "enter:transform('$SELF' --enter {q} {1} {2})" \
+    --bind "ctrl-y:transform([ -n {1} ] && '$SELF' --enter '' {1} {2})" \
+    --bind "ctrl-delete,ctrl-x:transform('$SELF' --delete {1} {2})" \
+    --bind "ctrl-o:transform('$SELF' --key files 12 {1} {2}),ctrl-t:transform('$SELF' --key files 13 '' '')" \
+    --bind "left:transform([ -n {q} ] && echo backward-char || '$SELF' --key files 14 '' '')" \
+    --bind "ctrl-j:down,ctrl-k:up,ctrl-d:half-page-down,ctrl-u:half-page-up" \
+    --bind "esc:$HIDE,ctrl-c:$HIDE,ctrl-q:ignore" \
+    < "$RUN/list" >/dev/null || sleep 0.3
+done

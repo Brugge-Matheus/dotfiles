@@ -55,6 +55,7 @@ ACTIONS=(
 "mixer|Mixer de som|pavucontrol|pavucontrol"
 "dotfiles|Editar dotfiles|nvim em ~/dotfiles|$TERM_CMD -e nvim \"\$HOME/dotfiles\""
 )
+[ -n "${ROFI_CMDS_ACTIONS:-}" ] && . "$ROFI_CMDS_ACTIONS"   # no Mac: macos/launcher/actions.sh
 
 emit_prompt() { printf '\0prompt\x1f%s\n' "$1"; }
 emit_msg()    { printf '\0message\x1f%s\n' "$1"; }

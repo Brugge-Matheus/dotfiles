@@ -1,0 +1,18 @@
+#!/bin/sh
+# hyprctl -> omniwmctl, so o que rofi/scripts/rofi-windows.sh usa: `clients -j` e dispatch de focus/close
+case "$1" in
+  clients)
+    omniwmctl query windows --json | jq '[.result.payload.windows[] | {
+      address: .id, pid, title: (.title // ""), mapped: true, class: .app.name, initialClass: .app.bundleId,
+      workspace: {name: (if .isScratchpad then "scratchpad" else .workspace.displayName end)},
+      floating: (.mode == "floating"), pinned: false, fullscreen: (if .isFullscreen then 1 else 0 end),
+      focusHistoryID: (.focusRank // 99)}]' ;;
+  dispatch)
+    id="$(printf '%s' "$2" | sed -n 's/.*address:\([A-Za-z0-9_=+/-]*\).*/\1/p')"
+    [ -n "$id" ] || exit 1
+    case "$2" in
+      *window.close*) exec omniwmctl window close "$id" ;;
+      *focus*)        exec omniwmctl window navigate "$id" ;;
+    esac
+    exit 1 ;;
+esac

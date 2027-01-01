@@ -1,0 +1,4 @@
+#!/usr/bin/python3
+# Bloqueia a tela na hora (a mesma funcao que o OmniWM e o menu da maca usam). Nao depende do tempo de bloqueio dos Ajustes.
+import ctypes
+ctypes.CDLL("/System/Library/PrivateFrameworks/login.framework/Versions/Current/login").SACLockScreenImmediate()

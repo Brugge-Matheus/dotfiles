@@ -132,6 +132,10 @@ check_symlink "Yazi config" "$HOME/.config/yazi"
 if [ "$(uname -s)" = "Darwin" ]; then
   check_symlink "clangd config" "$HOME/Library/Preferences/clangd"
   check_symlink "Ghostty (ajustes do Mac)" "$HOME/.config/ghostty/os.conf"
+  check_symlink "OmniWM (janelas)" "$HOME/.config/omniwm/settings.luau"
+  check_symlink "OmniWM (atalhos)" "$HOME/.config/omniwm/init.luau"
+  check_symlink "OmniWM (barra)" "$HOME/.config/omniwm/shell/terminal"
+  check_symlink "OmniWM (launcher)" "$HOME/.config/omniwm/launcher"
 else
   check_symlink "clangd config" "$HOME/.config/clangd"
 fi

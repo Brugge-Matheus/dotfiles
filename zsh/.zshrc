@@ -1,3 +1,8 @@
+# Terminal suspenso do OmniWM (so macOS) = launcher com as abas do rofi; aqui no topo para abrir rapido
+if [[ "$__CFBundleIdentifier" == com.barut.OmniWM && -t 0 && -x ~/.config/omniwm/launcher/launcher ]]; then
+  exec ~/.config/omniwm/launcher/launcher
+fi
+
 # Proteção: só executa se estiver rodando zsh
 if [ -z "$ZSH_VERSION" ]; then
   echo "⚠️  Este arquivo é apenas para Zsh. Shell atual: $SHELL"
@@ -72,6 +77,9 @@ fi
 if [ -f /home/linuxbrew/.linuxbrew/bin/brew ]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
+
+# Nao remover dependencias sozinho no "brew uninstall": o PHP/Ruby do asdf usam libs do Homebrew (icu4c, libiconv, libyaml)
+export HOMEBREW_NO_AUTOREMOVE=1
 
 # GNU coreutils no macOS
 if [ -d "/opt/homebrew/opt/coreutils/libexec/gnubin" ]; then

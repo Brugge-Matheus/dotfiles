@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Abre o OmniWM no login. O macos/install.sh copia para ~/Library/LaunchAgents (vale so para o seu usuario). -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dotfiles.omniwm</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/open</string>
+        <string>-g</string>
+        <string>-b</string>
+        <string>com.barut.OmniWM</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>

@@ -1,0 +1,134 @@
+#!/usr/bin/python3
+"""cliphist -> historico de copias do OmniWM (o que o rofi/scripts/rofi-clip.sh usa: list, decode, delete, wipe).
+
+O OmniWM grava tudo em ~/.local/state/omniwm, so neste Mac, e ja ignora o que os gerenciadores de senha marcam como
+secreto. Ele mantem o historico na memoria; para apagar de verdade e preciso desliga-lo um instante (historyEnabled no
+settings.luau), tirar os itens do arquivo e religar. Isso roda em segundo plano (`cliphist purge`); ate la os itens
+ficam na lista "apagados" e nao aparecem.
+"""
+import base64, fcntl, json, os, plistlib, re, subprocess, sys, time
+
+HOME = os.path.expanduser("~")
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or HOME + "/.local/state", "omniwm")
+INDEX, PARTS = STATE + "/clipboard-history.json", STATE + "/clipboard-history-items"
+SETTINGS = os.path.realpath(HOME + "/.config/omniwm/settings.luau")
+GONE = os.path.join(os.environ.get("XDG_CACHE_HOME") or HOME + "/.cache", "launcher-apagados")
+
+
+def num(item):                     # o rofi-clip.sh espera ids so com digitos
+    return str(int(item["id"].replace("-", "")[:13], 16))
+
+
+def load():
+    try:
+        with open(INDEX) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+
+def gone():
+    try:
+        return set(open(GONE).read().split())
+    except FileNotFoundError:
+        return set()
+
+
+def content(item):
+    """(tipo, bytes) da melhor versao do item: imagem, texto ou caminho de arquivo"""
+    parts = item.get("contents") or []
+    if item["byteCount"] and (not parts or (len(parts) == 1 and not parts[0]["data"])):   # grande: em arquivo separado
+        with open(os.path.join(PARTS, item["id"]), "rb") as f:
+            raw = f.read()
+        parts = [dict(parts[0], data=raw)] if parts else plistlib.loads(raw)
+    else:
+        parts = [dict(p, data=base64.b64decode(p["data"])) for p in parts]
+    order = {"public.utf8-plain-text": 1, "public.png": 2, "public.jpeg": 3, "public.tiff": 4}
+    if item["kind"] == "image":
+        order["public.utf8-plain-text"] = 9
+    best = min(parts, key=lambda p: order.get(p["type"], 5))
+    if item["kind"] == "fileURL":
+        from urllib.parse import unquote, urlparse
+        paths = [unquote(urlparse(p["data"].decode("utf-8", "replace")).path) for p in parts if p["type"] == "public.file-url"]
+        if paths:
+            return "text", "\n".join(paths).encode()
+    return best["type"], best["data"]
+
+
+def find(wanted):
+    return next((i for i in load() if num(i) == wanted), None)
+
+
+def switch(on):                    # mantem o link e o resto do arquivo como estao
+    text = open(SETTINGS).read()
+    new, n = re.subn(r"(historyEnabled = )(true|false)", r"\g<1>" + ("true" if on else "false"), text, count=1)
+    if not n:
+        raise SystemExit("historyEnabled não encontrado em " + SETTINGS)
+    with open(SETTINGS, "w") as f:
+        f.write(new)
+
+
+def purge():
+    lock = open(GONE + ".lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return                     # ja ha um apagando; ele pega estes tambem
+    time.sleep(0.5)
+    while gone():
+        ids = gone()
+        switch(False)
+        try:
+            time.sleep(3)          # o OmniWM recarrega, grava o que faltava e esvazia a memoria
+            items = load()
+            keep = [i for i in items if num(i) not in ids]
+            if len(keep) != len(items):
+                tmp = INDEX + ".tmp"
+                with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+                    json.dump(keep, f)
+                os.replace(tmp, INDEX)
+                for i in items:
+                    if num(i) in ids and os.path.exists(os.path.join(PARTS, i["id"])):
+                        os.remove(os.path.join(PARTS, i["id"]))
+        finally:
+            switch(True)
+        left = gone() - ids
+        with open(GONE, "w") as f:
+            f.write("".join(i + "\n" for i in left))
+
+
+def forget(ids):
+    os.makedirs(os.path.dirname(GONE), exist_ok=True)
+    with open(GONE, "a") as f:
+        f.write("".join(i + "\n" for i in ids))
+    subprocess.Popen([sys.executable, os.path.abspath(__file__), "purge"], start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+if cmd == "list":
+    hidden = gone()
+    for i in sorted(load(), key=lambda i: -i["lastCopiedAt"]):
+        if num(i) in hidden:
+            continue
+        if i["kind"] == "image":
+            label = f"[[ binary data {max(1, i['byteCount'] // 1024)} KiB  {(i.get('recognizedText') or '')[:80]} ]]"
+        else:
+            try:
+                label = content(i)[1][:2000].decode("utf-8", "replace") if i["kind"] in ("text", "fileURL", "richText", "html") else i["title"]
+            except (OSError, ValueError):
+                label = i["title"]
+        print(num(i), " ".join(label.split()), sep="\t")
+elif cmd == "decode":
+    item = find(sys.stdin.read().split("\t")[0].strip())
+    if not item:
+        sys.exit(1)
+    sys.stdout.buffer.write(content(item)[1])
+elif cmd == "delete":
+    forget([line.split("\t")[0].strip() for line in sys.stdin if line.strip()])
+elif cmd == "wipe":
+    forget([num(i) for i in load()])
+elif cmd == "purge":
+    purge()
+else:
+    sys.exit("uso: cliphist list|decode|delete|wipe")

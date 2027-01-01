@@ -1,0 +1,11 @@
+#!/bin/sh
+# wl-copy do Wayland -> area de transferencia do macOS (texto ou imagem)
+[ "${1:-}" = "--clear" ] && exec /usr/bin/pbcopy </dev/null
+t="$(mktemp "${TMPDIR:-/tmp}/wl-copy.XXXXXX")" || exit 1
+trap 'rm -f "$t"' EXIT
+cat > "$t"
+case "$(/usr/bin/file -b --mime-type "$t")" in
+  image/png) c=PNGf ;; image/jpeg) c=JPEG ;; image/tiff) c=TIFF ;;
+  *) /usr/bin/pbcopy < "$t"; exit ;;
+esac
+/usr/bin/osascript -e 'on run a' -e "set the clipboard to (read (POSIX file (item 1 of a)) as «class ${c}»)" -e 'end run' "$t"

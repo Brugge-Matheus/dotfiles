@@ -99,8 +99,10 @@ def rss_mb(pid):
         for line in open(f"/proc/{pid}/status"):
             if line.startswith("VmRSS"):
                 return int(line.split()[1]) // 1024
-    except Exception:
-        pass
+    except Exception:                    # macOS: sem /proc
+        out_ = subprocess.run(["ps", "-o", "rss=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+        if out_.isdigit():
+            return int(out_) // 1024
     return 0
 
 

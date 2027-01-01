@@ -1,0 +1,4 @@
+#!/bin/sh
+# setsid -f do Linux: solta o comando em segundo plano. A pausa deixa o launcher sumir antes de o programa abrir.
+[ "$1" = "-f" ] && shift
+( trap '' HUP; sleep 0.3; exec "$@" ) >/dev/null 2>&1 </dev/null &

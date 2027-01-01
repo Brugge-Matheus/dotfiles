@@ -1,5 +1,7 @@
 # 🚀 Rofi — launcher + extensões
 
+> No Mac, estes mesmos scripts rodam em fzf: ver [`macos/KEYBINDS.md`](../macos/KEYBINDS.md#launcher).
+
 O **rofi** é o launcher principal do desktop (`SUPER + Espaço`). Substituiu o walker
 (que iniciava frio/lento e dependia de um daemon). O rofi 2.0+ roda **nativo no Wayland**,
 abre instantâneo **sem daemon**, e é totalmente temável via `.rasi`.

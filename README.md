@@ -18,7 +18,8 @@ bash ~/dotfiles/verify.sh   # confere ferramentas, links e versões
 ```
 
 O `setup.sh` serve para os dois sistemas e pode ser rodado de novo sem medo. No Arch, o ambiente
-gráfico é separado: siga o [`arch/README.md`](arch/README.md).
+gráfico é separado: siga o [`arch/README.md`](arch/README.md). No macOS, ele já chama o
+[`macos/install.sh`](macos/README.md), que monta o desktop.
 
 | | macOS | Arch |
 |---|---|---|
@@ -29,7 +30,7 @@ gráfico é separado: siga o [`arch/README.md`](arch/README.md).
 | Ghostty: ajustes próprios | `ghostty/macos.conf` | — |
 | Yazi: `C` e `W` | `fzf` no terminal | janela do rofi |
 | Arduino | instala os cores e o Rosetta (AVR) | cores: ver [Arduino](#arduino--esp32) |
-| Desktop | — | `arch/install.sh` e `arch/install/*.sh` |
+| Desktop | OmniWM: [`macos/install.sh`](macos/README.md) | Hyprland: `arch/install.sh` e `arch/install/*.sh` |
 
 ## 📦 O que está incluído
 
@@ -45,6 +46,9 @@ gráfico é separado: siga o [`arch/README.md`](arch/README.md).
 > 🐧 **Desktop Arch Linux + Hyprland:** a configuração do ambiente gráfico (Hyprland,
 > drivers NVIDIA Optimus, áudio, tema dark) vive em **[`arch/`](arch/README.md)** —
 > com os atalhos documentados em **[`arch/KEYBINDS.md`](arch/KEYBINDS.md)**.
+>
+> 🍎 **Desktop no Mac:** as mesmas teclas e a mesma barra, com o OmniWM — em **[`macos/`](macos/README.md)**,
+> com a tabela de atalhos Arch ↔ Mac em **[`macos/KEYBINDS.md`](macos/KEYBINDS.md)**.
 
 ## 🛠️ Ferramentas instaladas via asdf
 
@@ -94,6 +98,8 @@ dotfiles/
 ├── clangd/           # C23 por padrão nos .c
 ├── git/              # Git config
 ├── docs/             # Manuais: gcc, arduino-cli, módulo Arduino do nvim
+├── macos/            # Desktop do Mac (instalação e docs)
+├── omniwm/           # Janelas, atalhos e barra do Mac (linkados pelo macos/install.sh)
 ├── arch/             # Desktop Arch + Hyprland (instalação e docs)
 └── hypr/ waybar/ rofi/ swaync/ gtk-*/ qt6ct/ mpv/ ...   # só Arch (linkados pelo arch/install.sh)
 ```

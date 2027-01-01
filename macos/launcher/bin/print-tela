@@ -1,0 +1,6 @@
+#!/bin/sh
+# print-tela region|full|window: salva em ~/Pictures/Screenshots e copia (Esc cancela)
+case "$1" in region) f=-i ;; full) f=-m ;; window) f=-iWo ;; *) exit 2 ;; esac
+d="$HOME/Pictures/Screenshots"; mkdir -p "$d"; p="$d/$(date +%Y-%m-%d_%H-%M-%S).png"
+/usr/sbin/screencapture $f "$p" && [ -f "$p" ] &&
+  /usr/bin/osascript -e 'on run a' -e 'set the clipboard to (read (POSIX file (item 1 of a)) as «class PNGf»)' -e 'end run' "$p"
