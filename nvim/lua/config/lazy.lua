@@ -34,6 +34,7 @@ require("lazy").setup({
   checker = {
     enabled = true, -- check for plugin updates periodically
     notify = false, -- notify on update
+    frequency = 86400, -- 1x por dia (o padrao, de hora em hora, rodava em todos os nvims abertos ao mesmo tempo)
   }, -- automatically check for plugin updates
   performance = {
     rtp = {

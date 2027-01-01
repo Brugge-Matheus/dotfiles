@@ -17,6 +17,7 @@ return {
           cmd = {
             "clangd",
             "--background-index",
+            "--log=error", -- o padrao (info) grava cada acao no lsp.log, que passou de 160 MB
             "--clang-tidy", -- ativa clang-tidy automaticamente se estiver instalado no sistema
             "--completion-style=detailed",
             "--header-insertion=iwyu",
