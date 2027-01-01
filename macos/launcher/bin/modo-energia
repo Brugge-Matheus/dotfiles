@@ -1,0 +1,34 @@
+#!/bin/bash
+# modo-energia                 mostra o modo da fonte em uso (bateria ou tomada): 0 automatico, 1 economia, 2 alto desempenho
+# modo-energia 0|1|2           troca o modo so dessa fonte, como em Ajustes > Bateria
+# modo-energia --sem-senha     opcional: deixa SO este usuario rodar SO essas trocas sem senha (regra em /etc/sudoers.d)
+# modo-energia --com-senha     remove essa regra
+# O macOS so aceita a troca de um administrador: sem a regra, aparece a janela de senha dele a cada vez.
+user="$(id -un)"; rule="/etc/sudoers.d/modo-energia-${user//[^A-Za-z0-9_-]/_}"
+case "$(pmset -g batt | head -1)" in *"AC Power"*) source=-c ;; *) source=-b ;; esac
+
+as_admin() {  # comando, motivo
+  /usr/bin/osascript -e 'on run a' -e 'do shell script (item 1 of a) with prompt (item 2 of a) with administrator privileges' -e 'end run' "$1" "$2"
+}
+notify_bar() {
+  local mode; mode="$(pmset -g | awk '$1 == "powermode" { print $2 }')"
+  echo "${mode:-0}"
+  /opt/homebrew/bin/omniwmctl shell trigger tr-bateria modo "${mode:-0}" >/dev/null 2>&1
+}
+
+case "${1:-}" in
+  "") notify_bar ;;
+  0|1|2)
+    sudo -n /usr/bin/pmset $source powermode "$1" 2>/dev/null ||
+      as_admin "/usr/bin/pmset $source powermode $1" "Trocar o modo de energia do Mac." >/dev/null || { notify_bar >/dev/null; exit 1; }
+    notify_bar ;;
+  --sem-senha)
+    cmds=""
+    for s in -b -c; do for m in 0 1 2; do cmds="$cmds${cmds:+, }/usr/bin/pmset $s powermode $m"; done; done
+    line="$user ALL=(root) NOPASSWD: $cmds"
+    # so entra em vigor se o visudo aprovar: um arquivo invalido ali quebraria o sudo
+    as_admin "t=\$(/usr/bin/mktemp /tmp/modo-energia.XXXXXX) && echo '$line' > \$t && /usr/sbin/visudo -cf \$t && /usr/bin/install -o root -g wheel -m 0440 \$t '$rule'; r=\$?; /bin/rm -f \$t; exit \$r" \
+      "Permitir que $user troque o modo de energia sem senha." && echo "regra criada: $rule" ;;
+  --com-senha) as_admin "/bin/rm -f '$rule'" "Voltar a pedir senha para trocar o modo de energia." && echo "regra removida" ;;
+  *) sed -n '2,6p' "$0"; exit 2 ;;
+esac

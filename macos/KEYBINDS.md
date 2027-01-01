@@ -88,6 +88,7 @@ Passar o mouse mostra um resumo em todos os módulos, menos workspaces, relógio
 | CPU, memória, temperatura, GPU | Abre o `btop` (o resumo traz núcleos, swap, disco, ventoinhas e os programas que mais usam) |
 | Brilho | Ajustes de Telas · **direito:** controle deslizante, um por tela · **scroll:** ajusta |
 | Volume | Muta · **direito:** painel de saída e volume · **scroll:** ±5% |
-| Clima, bluetooth, Wi-Fi, bateria | Painel completo; outro clique fecha |
+| Clima, bluetooth, Wi-Fi | Painel completo; outro clique fecha |
+| Bateria | Painel com os modos de energia: automático, economia e alto desempenho. Fica **laranja** com a economia ligada |
 | Relógio | Calendário |
 | Energia | Bloquear, sair, suspender, reiniciar, desligar |

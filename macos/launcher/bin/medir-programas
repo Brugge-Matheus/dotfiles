@@ -133,6 +133,7 @@ def watch():
             os.execv(sys.executable, [sys.executable, __file__])    # este arquivo foi editado: recomeca com ele
         if old is None:                     # acabou de chegar: a primeira lista sai logo
             send("tr-rede", "ip", address())
+            subprocess.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "modo-energia")], capture_output=True)
             old = snapshot()
             time.sleep(0.5)
         new = snapshot()
