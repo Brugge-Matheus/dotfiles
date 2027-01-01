@@ -101,7 +101,7 @@ wm.rule({ bundleId = "com.exemplo.app", layout = "float" })
 ## Painéis da barra
 
 Os painéis abrem ao passar o mouse, como os tooltips da Waybar (`omniwm/shell/terminal/lib/preview.luau`). No clima, Wi-Fi,
-Bluetooth e bateria, o clique troca o resumo pelo painel completo; no volume, o botão direito. Nos apps, a prévia é a do
+Bluetooth e bateria, o clique troca o resumo pelo painel completo; no volume e no brilho, o botão direito. Nos apps, a prévia é a do
 próprio OmniWM (`hoverPreviewsEnabled`). A lista "Quem está usando" e o IP vêm de `launcher/bin/medir-programas`, que o
 `init.luau` inicia: ele só mede com o mouse na altura da barra, termina junto com o OmniWM e recomeça sozinho se for
 editado ou cair. O nome da rede só aparece se o OmniWM tiver a permissão de Localização.
