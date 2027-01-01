@@ -49,7 +49,8 @@ bind("Comma", act.openApp("com.apple.systempreferences"))
 
 -- usados pelos cliques da barra (shell/terminal/widgets) e tambem visiveis na paleta de comandos
 wm.command("Monitor do sistema", function() wm.launch(running("btop")) end, { fromWidgets = true })
-wm.command("Abrir Spotify", function() wm.openApp("com.spotify.client") end, { fromWidgets = true })
+-- "open" tambem recria a janela quando o Spotify toca com ela fechada; openApp e "media open" so ativam o programa
+wm.command("Abrir Spotify", function() wm.launch({ "/usr/bin/open", "-b", "com.spotify.client" }) end, { fromWidgets = true })
 -- Programas que mais usam CPU e GPU, para os paineis da barra. Fica uma copia so, que termina junto com o OmniWM: as
 -- chamadas repetidas saem na hora e servem para ela voltar se cair. (Durante a carga deste arquivo nao da para iniciar programas.)
 local function meter() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/medir-programas" }) end

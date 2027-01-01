@@ -2,17 +2,19 @@ local bar = require("../lib/bar")
 local preview = require("../lib/preview")
 local LOGO, PLAY, PAUSE = "\u{F1BC}", "\u{F04B}", "\u{F04C}"
 
+local function open() omniwm.invokeFlexCommand("Abrir Spotify") end
+
 function render(ctx)
     if ctx.select("media", "bundle") ~= "com.spotify.client" then
         return preview.item(ctx, "tr-spotify", bar.label(LOGO, "Spotify"), { color = "mutedForeground",
-            onClick = function() omniwm.invokeFlexCommand("Abrir Spotify") end })
+            onClick = open })
     end
     local title, artist = ctx.select("media", "title") or "", ctx.select("media", "artist") or ""
     local playing = ctx.select("media", "playing") == true
     local song = if artist ~= "" then title .. " - " .. artist else title
     return preview.item(ctx, "tr-spotify", bar.label(LOGO, bar.label(if playing then PLAY else PAUSE, song)), { maxWidth = 190,
         color = if playing then "success" else "secondaryForeground",
-        onClick = "media open", onRightClick = "media toggle" })
+        onClick = open, onRightClick = "media toggle" })
 end
 
 function popout(ctx)
