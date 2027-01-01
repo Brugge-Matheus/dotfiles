@@ -28,7 +28,9 @@ info="${ROFI_INFO:-}"
 case "${ROFI_RETV:-0}" in
   1) case "$info" in
        app:*) { tail -n 300 "$C/usos"; echo "${info#app:}"; } > "$C/usos.tmp" && mv "$C/usos.tmp" "$C/usos"
-              setsid -f open "${info#app:}" ;;
+              app="${info#app:}"; new="$HOME/Applications/Ghostty Nova Janela.app"   # "open" so ativaria a janela que ja existe
+              if [ "$app" = /Applications/Ghostty.app ] && [ -d "$new" ]; then app="$new"; fi
+              setsid -f open "$app" ;;
        *) list ;;
      esac ;;
   2) case "$1" in

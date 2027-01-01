@@ -43,7 +43,7 @@ O macOS não deixa um script conceder permissões; esta parte é manual.
 | Acessibilidade | Sim | Mover, redimensionar e focar janelas |
 | Monitoramento de Entrada | Sim | Perceber o Option esquerdo |
 | Gravação de Tela | Não | Animação da troca de workspace, miniaturas e prints. Não grava vídeo nem áudio |
-| Automação (Ghostty) | Para `SUPER + Q` / `Y` e o btop | Abrir janela nova no Ghostty que já está aberto |
+| Automação (Ghostty) | Para `SUPER + Q` / `Y` e o btop; outra para o app **Ghostty Nova Janela**, na primeira vez que ele abrir | Abrir janela nova no Ghostty que já está aberto |
 | Bluetooth, Localização, Calendário | Não | Lista de dispositivos, nome do Wi-Fi e eventos nos painéis da barra |
 | Arquivos e Pastas (OmniWM) | Não | Navegar em Documentos, Mesa e Downloads pelo launcher |
 | Acesso Total ao Disco | **Não conceda** | Só serviria para os ícones do tray (`hiddenBar`, desligado) |
@@ -88,6 +88,8 @@ wm.rule({ bundleId = "com.exemplo.app", layout = "float" })
 - **Área de transferência pelo histórico do OmniWM** (`clipboard.historyEnabled`): evita mais um programa vigiando as cópias. Fica só no Mac,
   em `~/.local/state/omniwm`, **sem criptografia** e legível só pelo seu usuário. O que gerenciadores de senha marcam como secreto não entra; uma senha
   copiada de outro lugar entra. Apagar desliga o histórico por ~3 s (o que for copiado nesse intervalo não é guardado).
+- **Ghostty pelo Raycast/Spotlight:** abra **Ghostty Nova Janela** (o `install.sh` cria em `~/Applications`). O app Ghostty só ativa a
+  janela que já existe; na aba Apps do launcher, "Ghostty" já abre uma nova.
 - **Sem Raycast:** apps, clipboard, busca e bloqueio estão no launcher.
 - **Sem SketchyBar:** na época havia um bug aberto com notch + barra de menus oculta no macOS 27.2.
 - **Início por LaunchAgent, não pelo "Start at Login" do app:** fica versionado. Use só um dos dois.

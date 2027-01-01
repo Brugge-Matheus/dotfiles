@@ -144,6 +144,33 @@ if [ "$btop_fix" = 1 ]; then
   changed "Tema do btop: brugge"
 fi
 
+# App que abre uma janela nova do Ghostty, para o Raycast/Spotlight e a aba Apps. So e refeito se o script mudar: a cada
+# versao o macOS pede de novo a permissao para controlar o Ghostty. A copia do script dentro do app serve para comparar.
+NEW_SRC="$DOTFILES_DIR/macos/launcher/ghostty-nova-janela.applescript"
+NEW_APP="$HOME/Applications/Ghostty Nova Janela.app"
+GHOSTTY_ICON="/Applications/Ghostty.app/Contents/Resources/Ghostty.icns"
+if cmp -s "$NEW_SRC" "$NEW_APP/Contents/Resources/fonte.applescript"; then
+  log_ok "Já atualizado: $NEW_APP"
+elif [ ! -d /Applications/Ghostty.app ]; then
+  log_warn "Sem o Ghostty em /Applications: o app 'Ghostty Nova Janela' não foi criado."
+else
+  new_tmp="$(mktemp -d)"; new_build="$new_tmp/Ghostty Nova Janela.app"
+  if osacompile -o "$new_build" "$NEW_SRC" &&
+     { [ ! -f "$GHOSTTY_ICON" ] || cp "$GHOSTTY_ICON" "$new_build/Contents/Resources/applet.icns"; } &&
+     rm -f "$new_build/Contents/Resources/Assets.car" &&
+     { plutil -remove CFBundleIconName "$new_build/Contents/Info.plist" &>/dev/null || true; } &&
+     plutil -replace CFBundleIdentifier -string com.dotfiles.ghostty-nova-janela "$new_build/Contents/Info.plist" &&
+     plutil -replace LSUIElement -bool true "$new_build/Contents/Info.plist" &&
+     cp "$NEW_SRC" "$new_build/Contents/Resources/fonte.applescript" &&
+     codesign --force --sign - "$new_build" 2>/dev/null &&
+     mkdir -p "$HOME/Applications" && rm -rf "$NEW_APP" && mv "$new_build" "$NEW_APP"; then
+    changed "App criado: $NEW_APP"
+  else
+    fail "Falha ao criar: $NEW_APP"
+  fi
+  rm -rf "$new_tmp"
+fi
+
 # a barra so enxerga fontes que estejam na pasta dela
 for weight in Regular SemiBold Bold; do
   font="$HOME/Library/Fonts/JetBrainsMonoNerdFont-$weight.ttf"

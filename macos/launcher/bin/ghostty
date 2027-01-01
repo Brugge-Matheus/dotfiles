@@ -1,6 +1,6 @@
 #!/bin/bash
 # ghostty -e comando args...: janela nova no Ghostty que ja esta aberto, fechando sozinha quando o comando termina
-# (pelo AppleScript ele deixaria a janela parada, esperando uma tecla).
+# (pelo AppleScript ele deixaria a janela parada, esperando uma tecla). O activate vem depois: antes, levaria ao workspace da janela antiga.
 [ "${1:-}" = "-e" ] && shift
 run="$(mktemp "${TMPDIR:-/tmp}/ghostty-run.XXXXXX")" || exit 1
 {
@@ -8,5 +8,5 @@ run="$(mktemp "${TMPDIR:-/tmp}/ghostty-run.XXXXXX")" || exit 1
   if [ $# -gt 0 ]; then printf '%q ' "$@"; echo; else echo 'zsh -i'; fi
   echo "osascript -e \"tell application \\\"Ghostty\\\" to close (first terminal whose tty is \\\"\$(tty)\\\")\" >/dev/null 2>&1"
 } > "$run"
-exec /usr/bin/osascript -e 'on run a' -e 'tell application "Ghostty"' -e activate \
-  -e 'new window with configuration {command:"/bin/zsh -li " & item 1 of a}' -e 'end tell' -e 'end run' "$run" >/dev/null
+exec /usr/bin/osascript -e 'on run a' -e 'tell application "Ghostty"' \
+  -e 'new window with configuration {command:"/bin/zsh -li " & item 1 of a}' -e activate -e 'end tell' -e 'end run' "$run" >/dev/null

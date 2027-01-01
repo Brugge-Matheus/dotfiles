@@ -21,9 +21,6 @@ end
 -- ---------------------------------------------------------------------------
 -- Programas
 -- ---------------------------------------------------------------------------
-local function ghostty(config: string): { string }
-    return { "/usr/bin/osascript", "-e", 'tell application "Ghostty"', "-e", "activate", "-e", "new window" .. config, "-e", "end tell" }
-end
 -- macos/launcher: abas do rofi no terminal suspenso, e os comandos de apoio em bin/
 local LAUNCHER = "~/.config/omniwm/launcher/"
 local function launcher(tab: string): ConfigAction
@@ -32,7 +29,7 @@ end
 local function running(program: string): { string }       -- janela que fecha quando o programa termina
     return { "/bin/sh", "-c", LAUNCHER .. "bin/ghostty -e " .. program }
 end
-bind("Q", act.launch(ghostty("")))
+bind("Q", shell("exec osascript " .. LAUNCHER .. "ghostty-nova-janela.applescript"))
 bind("Y", act.launch(running("yazi")))
 bind("E", act.launch({ "/usr/bin/open", "-a", "Finder", "." }))
 bind("Space", launcher("apps"))                          -- apps
