@@ -1,41 +1,74 @@
 -- Painel que abre ao passar o mouse num modulo e fecha ao sair, como o tooltip da Waybar.
+-- Quem tem painel completo (redes, aparelhos...) usa preview.full no clique: o resumo da lugar a ele.
 local bar = require("./bar")
 local look = require("./look")
 local preview = { delay = 0.25 }
 local COLUMNS = 34                                     -- largura do painel, em letras
 
--- id: nome do widget
-function preview.item(ctx, id: string, text: string, opts)
+-- So o painel sabe se esta aberto (um clique fora tambem o fecha). Se estiver, ele se redesenha na hora em que ping muda e
+-- iguala pong a ele; sem essa pergunta, um "shell toggle" fora de hora abriria em vez de fechar.
+local function ask(state, answer: (boolean) -> ())
+    state.ping = (state.ping or 0) + 1
+    omniwm.after(0.05, function() answer(state.pong == state.ping) end)
+end
+
+local function toggle(state) omniwm.run("shell toggle " .. state.id) end
+
+-- fecha o resumo (o painel completo fica ate um clique fora)
+function preview.close(ctx)
     local state = ctx.state
-    opts.side = 6
-    state.leave = state.leave or 0
-    local function leave()
-        state.over = false
-        -- So o painel sabe se ainda esta aberto (um clique fora tambem o fecha). Se estiver, ele se redesenha na hora e
-        -- iguala seen a leave; so entao e seguro alternar, senao o "toggle" abriria de novo.
-        state.leave += 1
-        omniwm.after(0.05, function()
-            if state.seen == state.leave then omniwm.run("shell toggle " .. id) end
-        end)
-    end
-    opts.onClick = function() leave(); omniwm.invokeFlexCommand("Monitor do sistema") end
-    local item = bar.item(text, opts)
+    ask(state, function(open) if open and not state.full then toggle(state) end end)
+end
+
+-- onClick/onRightClick: abre ou fecha o painel completo
+function preview.full(ctx)
+    local state = ctx.state
+    ask(state, function(open)
+        if open and not state.full then
+            state.full = true
+        else
+            state.full = not open
+            toggle(state)
+        end
+    end)
+end
+
+-- id: nome do widget; item: o que o render devolve
+function preview.attach(ctx, id: string, item)
+    local state = ctx.state
+    state.id = id
+    item.help = nil
     item.hoverDelay = preview.delay
-    item.onHover = function(_, event)
+    item.onHover = function(c, event)
         if event.phase == "began" then
-            state.over, state.seen = true, state.leave
-            omniwm.run("shell toggle " .. id)
+            state.over = true
+            ask(state, function(open)
+                if open or not state.over then return end
+                state.full = false
+                toggle(state)
+            end)
         elseif event.phase == "ended" then
-            leave()
+            state.over = false
+            preview.close(c)
         end
     end
     return item
 end
 
+function preview.item(ctx, id: string, text: string, opts)
+    return preview.attach(ctx, id, bar.item(text, opts))
+end
+
+-- modulos do sistema: o clique abre o btop
+function preview.system(ctx, id: string, text: string, opts)
+    opts.side = 6
+    opts.onClick = function(c) preview.close(c); omniwm.invokeFlexCommand("Monitor do sistema") end
+    return preview.item(ctx, id, text, opts)
+end
+
 -- lines: { {"titulo"}, {"rotulo", "valor"}, "texto", "" }
 function preview.panel(ctx, lines)
-    local state = ctx.state
-    state.seen = state.leave
+    ctx.state.pong = ctx.state.ping
     local width = ctx.format.measure(string.rep("0", COLUMNS), { font = bar.font, size = bar.size, weight = "medium" })
     local column = { w = width + 28, gap = 4 }
     for index, line in lines do
@@ -53,6 +86,12 @@ function preview.panel(ctx, lines)
         end
     end
     return look.panel(ctx, column)
+end
+
+-- popout do widget: o painel completo, se foi pedido no clique, ou o resumo
+function preview.popout(ctx, full: (any) -> any, lines: (any) -> any)
+    ctx.state.pong = ctx.state.ping
+    return if ctx.state.full then full(ctx) else preview.panel(ctx, lines(ctx))
 end
 
 -- programas que mais usam (o bin/medir-programas envia enquanto o mouse esta na barra)

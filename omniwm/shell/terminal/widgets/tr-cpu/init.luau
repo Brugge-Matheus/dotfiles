@@ -8,7 +8,7 @@ function render(ctx)
     local _ = ctx.data.cpuDetail          -- pedido ja aqui para o painel abrir completo
     local use = ctx.data.cpu
     if not use then return bar.empty() end
-    return preview.item(ctx, "tr-cpu", bar.label(ICON, math.round(use) .. "%"), { reserve = bar.label(ICON, "00%"),
+    return preview.system(ctx, "tr-cpu", bar.label(ICON, math.round(use) .. "%"), { reserve = bar.label(ICON, "00%"),
         color = if use >= 85 then "accent" else nil })
 end
 

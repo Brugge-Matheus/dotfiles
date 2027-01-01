@@ -50,10 +50,11 @@ bind("Comma", act.openApp("com.apple.systempreferences"))
 -- usados pelos cliques da barra (shell/terminal/widgets) e tambem visiveis na paleta de comandos
 wm.command("Monitor do sistema", function() wm.launch(running("btop")) end, { fromWidgets = true })
 wm.command("Abrir Spotify", function() wm.openApp("com.spotify.client") end, { fromWidgets = true })
--- programas que mais usam CPU e GPU, para os paineis da barra (fica uma copia so; termina junto com o OmniWM)
-wm.timer({ afterSeconds = 1 }, function()          -- durante a carga deste arquivo nao da para iniciar programas
-    wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/medir-programas" })
-end)
+-- Programas que mais usam CPU e GPU, para os paineis da barra. Fica uma copia so, que termina junto com o OmniWM: as
+-- chamadas repetidas saem na hora e servem para ela voltar se cair. (Durante a carga deste arquivo nao da para iniciar programas.)
+local function meter() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/medir-programas" }) end
+wm.timer({ afterSeconds = 1 }, meter)
+wm.timer({ everySeconds = 60 }, meter)
 
 -- Prints: ~/Pictures/Screenshots + area de transferencia (Esc cancela)
 local function shot(mode: string): ConfigAction

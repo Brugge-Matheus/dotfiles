@@ -124,6 +124,26 @@ done
 # launcher (as abas do rofi): chamado pelos atalhos do init.luau e pelo zsh/.zshrc
 link "$DOTFILES_DIR/macos/launcher" "$OMNIWM_DST/launcher"
 
+# btop: o btop.conf e do proprio programa (ele o regrava), entao so a linha do tema e ajustada, e so se ela nao apontar
+# para um tema existente (o caminho do Homebrew muda a cada versao). Um tema escolhido a mao e respeitado.
+mkdir -p "$HOME/.config/btop/themes"
+link "$DOTFILES_DIR/btop/themes/brugge.theme" "$HOME/.config/btop/themes/brugge.theme"
+BTOP_CONF="$HOME/.config/btop/btop.conf"
+btop_theme="$(sed -n 's/^color_theme *= *"\(.*\)"/\1/p' "$BTOP_CONF" 2>/dev/null)"
+case "$btop_theme" in
+  ""|Default) btop_fix=1 ;;
+  /*) [ -f "$btop_theme" ] && btop_fix=0 || btop_fix=1 ;;
+  *) btop_fix=0 ;;
+esac
+if [ "$btop_fix" = 1 ]; then
+  if grep -q '^color_theme' "$BTOP_CONF" 2>/dev/null; then
+    sed -i '' 's/^color_theme.*/color_theme = "brugge"/' "$BTOP_CONF"
+  else
+    echo 'color_theme = "brugge"' >> "$BTOP_CONF"
+  fi
+  changed "Tema do btop: brugge"
+fi
+
 # a barra so enxerga fontes que estejam na pasta dela
 for weight in Regular SemiBold Bold; do
   font="$HOME/Library/Fonts/JetBrainsMonoNerdFont-$weight.ttf"

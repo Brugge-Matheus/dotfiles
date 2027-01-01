@@ -46,6 +46,7 @@ local settings: OmniWMSettings = {
     -- barra: o visual e os modulos ficam em shell/terminal (tema da Waybar)
     workspaceBar = {
         enabled = true,
+        hoverPreviewsEnabled = true,          -- passar o mouse num app da barra mostra a janela
         hideEmptyWorkspaces = true,           -- so mostra as workspaces em uso (e a atual)
     },
     hiddenBar = { enabled = false },          -- exigiria Acesso Total ao Disco

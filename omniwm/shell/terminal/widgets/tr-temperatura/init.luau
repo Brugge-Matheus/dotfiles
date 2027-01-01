@@ -8,7 +8,7 @@ function render(ctx)
     local _ = ctx.data.sensors          -- pedido ja aqui para o painel abrir completo
     local cpu = ctx.data.thermal and ctx.data.thermal.cpu
     if not cpu then return bar.empty() end
-    return preview.item(ctx, "tr-temperatura", bar.label(ICON, math.round(cpu) .. "°"),
+    return preview.system(ctx, "tr-temperatura", bar.label(ICON, math.round(cpu) .. "°"),
         { reserve = bar.label(ICON, "00°"), color = if cpu >= 95 then "error" else nil })
 end
 

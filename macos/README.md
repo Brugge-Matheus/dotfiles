@@ -100,10 +100,12 @@ wm.rule({ bundleId = "com.exemplo.app", layout = "float" })
 
 ## Painéis da barra
 
-Os painéis de CPU, memória, temperatura e GPU abrem ao passar o mouse, como os tooltips da Waybar
-(`omniwm/shell/terminal/lib/preview.luau`). A lista "Quem está usando" vem de `launcher/bin/medir-programas`, que o
-`init.luau` inicia: ele só mede com o mouse na altura da barra e termina junto com o OmniWM. Depois de editar esse script,
-encerre-o com `pkill -f bin/medir-programas` e salve o `init.luau` para iniciar de novo. Para conferir os números:
+Os painéis abrem ao passar o mouse, como os tooltips da Waybar (`omniwm/shell/terminal/lib/preview.luau`). No clima, Wi-Fi,
+Bluetooth e bateria, o clique troca o resumo pelo painel completo; no volume, o botão direito. Nos apps, a prévia é a do
+próprio OmniWM (`hoverPreviewsEnabled`). A lista "Quem está usando" e o IP vêm de `launcher/bin/medir-programas`, que o
+`init.luau` inicia: ele só mede com o mouse na altura da barra, termina junto com o OmniWM e recomeça sozinho se for
+editado ou cair. O nome da rede só aparece se o OmniWM tiver a permissão de Localização.
+Para conferir os números:
 `medir-programas cpu` ou `medir-programas gpu`. O clock da GPU não aparece porque o macOS só o informa com `sudo`.
 
 ## Limites em relação ao Arch

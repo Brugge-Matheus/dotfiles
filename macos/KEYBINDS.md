@@ -78,14 +78,16 @@ sem texto usa a linha selecionada. ⚠️ No Mac, todas as janelas de um app sã
 
 ## Cliques na barra
 
+Passar o mouse mostra um resumo em todos os módulos, menos workspaces, relógio e energia; nos apps, a prévia da janela.
+
 | Onde | Ação |
 |---|---|
 | Workspace | Vai até ela · **scroll:** anterior/próxima · dá para soltar uma janela em cima |
 | App aberto (ícone) | Foca a janela, mesmo em outra workspace |
 | Spotify | Abre · **direito:** play/pause |
-| CPU, memória, temperatura, GPU | Passar o mouse mostra os detalhes (núcleos, swap, disco, ventoinhas e os programas que mais usam); clicar abre o `btop` |
+| CPU, memória, temperatura, GPU | Abre o `btop` (o resumo traz núcleos, swap, disco, ventoinhas e os programas que mais usam) |
 | Brilho | Ajustes de Telas · **scroll:** ajusta |
 | Volume | Muta · **direito:** painel de saída e volume · **scroll:** ±5% |
-| Clima, bluetooth, Wi-Fi, bateria | Painel com detalhes |
+| Clima, bluetooth, Wi-Fi, bateria | Painel completo; outro clique fecha |
 | Relógio | Calendário |
 | Energia | Bloquear, sair, suspender, reiniciar, desligar |

@@ -10,7 +10,7 @@ function render(ctx)
     local _ = ctx.data.memoryDetail          -- pedido ja aqui para o painel abrir completo
     local use, system = ctx.data.memory, ctx.data.system
     if not use then return bar.empty() end
-    return preview.item(ctx, "tr-memoria", bar.label(ICON, math.round(use) .. "%"),
+    return preview.system(ctx, "tr-memoria", bar.label(ICON, math.round(use) .. "%"),
         { reserve = bar.label(ICON, "00%"), color = system and COLOR[system.memory.pressure or ""] })
 end
 

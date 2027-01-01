@@ -6,7 +6,7 @@ medir-programas cpu|gpu    mede uma vez e mostra, para conferir
 Mesma ideia da waybar (cpu-status.py/gpu-status.py): processos do mesmo programa somados, na escala da maquina inteira.
 Nao precisa de sudo.
 """
-import ctypes, fcntl, json, os, re, subprocess, sys, time
+import ctypes, fcntl, json, os, re, socket, subprocess, sys, time
 
 TOP, EVERY = 6, 2           # programas na lista; segundos entre medidas
 BAR = 34                    # altura da barra, em pontos
@@ -102,6 +102,20 @@ def ranking(kind, old, new):
     return [[n, round(v, 1)] for n, v in top if v >= 0.1]
 
 
+def send(widget, name, value):
+    subprocess.run([CLI, "shell", "trigger", widget, name, value], capture_output=True)
+
+
+def address():
+    """IP desta maquina na rota padrao; connect() em UDP so escolhe a rota, nada e enviado"""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))
+            return s.getsockname()[0]
+        except OSError:
+            return ""
+
+
 def watch():
     lock = open(os.path.join(os.environ.get("TMPDIR", "/tmp"), "medir-programas.lock"), "w")
     try:
@@ -109,18 +123,21 @@ def watch():
     except OSError:
         return                              # ja ha uma copia (o init.luau e recarregado a cada edicao)
     parent, on_bar, old = os.getppid(), pointer(), None
+    edited = os.path.getmtime(__file__)
     while os.getppid() == parent:
         if not on_bar():
             old = None
             time.sleep(0.25)
             continue
+        if old is None and os.path.getmtime(__file__) != edited:
+            os.execv(sys.executable, [sys.executable, __file__])    # este arquivo foi editado: recomeca com ele
         if old is None:                     # acabou de chegar: a primeira lista sai logo
+            send("tr-rede", "ip", address())
             old = snapshot()
             time.sleep(0.5)
         new = snapshot()
         for kind in ("cpu", "gpu"):
-            subprocess.run([CLI, "shell", "trigger", "tr-" + kind, "programas",
-                            json.dumps(ranking(kind, old, new), ensure_ascii=False)], capture_output=True)
+            send("tr-" + kind, "programas", json.dumps(ranking(kind, old, new), ensure_ascii=False))
         old = new
         for _ in range(EVERY * 4):
             time.sleep(0.25)

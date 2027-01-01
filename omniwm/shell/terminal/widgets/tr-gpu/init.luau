@@ -7,7 +7,7 @@ local ICON = "\u{F08AE}"
 function render(ctx)
     local use = ctx.data.gpu
     if not use then return bar.empty() end
-    return preview.item(ctx, "tr-gpu", bar.label(ICON, math.round(use) .. "%"), { reserve = bar.label(ICON, "00%"),
+    return preview.system(ctx, "tr-gpu", bar.label(ICON, math.round(use) .. "%"), { reserve = bar.label(ICON, "00%"),
         color = if use >= 85 then "accent" else nil })
 end
 
