@@ -113,6 +113,9 @@ editado ou cair. O nome da rede só aparece se o OmniWM tiver a permissão de Lo
 Para conferir os números:
 `medir-programas cpu` ou `medir-programas gpu`. O clock da GPU não aparece porque o macOS só o informa com `sudo`.
 
+**Menus** (`lib/menu.luau`): escolher uma opção executa e fecha. Toda lista de ações nova deve usar `menu.option` ou `menu.choose`; controles
+que se ajustam várias vezes (volume, brilho, redes) continuam abertos.
+
 **Modo de energia** (painel da bateria): vale só para a fonte em uso, bateria ou tomada, e para o Mac todo, não só para este usuário. O
 macOS exige um administrador, então cada troca abre a janela de senha dele. Para dispensar a senha, rode uma vez
 `~/dotfiles/macos/launcher/bin/modo-energia --sem-senha`: cria uma regra em `/etc/sudoers.d` que libera só essas trocas, só para o seu

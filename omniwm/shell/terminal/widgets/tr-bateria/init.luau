@@ -2,6 +2,7 @@ local bar = require("../lib/bar")
 local preview = require("../lib/preview")
 local battery = require("../lib/battery")
 local look = require("../lib/look")
+local menu = require("../lib/menu")
 local SAVING = "#FF9F0A"                               -- laranja do macOS: economia de energia ligada
 local MODES = { { 0, "Automático" }, { 1, "Economia" }, { 2, "Alto desempenho" } }
 
@@ -59,7 +60,7 @@ local function full(ctx)
     for _, option in MODES do
         local active = option[1] == current
         group[#group + 1] = ui.row{ key = option[2], w = width - 24, h = 28, pad = 6, gap = 8, radius = 2, hover = look.hover,
-            onClick = function() if not active then omniwm.invokeFlexCommand("Modo de energia: " .. option[2]) end end,
+            onClick = menu.choose("tr-bateria", function() if not active then omniwm.invokeFlexCommand("Modo de energia: " .. option[2]) end end),
             look.text{ text = option[2], size = 13, grow = 1, weight = if active then "semibold" else "medium",
                 color = if not active then "secondaryForeground" elseif current == 1 then SAVING else "accent" },
             if active then look.glyph{ name = "checkmark", w = 14, h = 14, color = if current == 1 then SAVING else "accent" } else nil }

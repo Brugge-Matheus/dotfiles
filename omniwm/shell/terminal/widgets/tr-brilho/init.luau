@@ -1,6 +1,7 @@
 local bar = require("../lib/bar")
 local preview = require("../lib/preview")
 local look = require("../lib/look")
+local menu = require("../lib/menu")
 
 local function scroll(ctx, event)
     local steps = bar.steps(ctx, event, "scroll")
@@ -45,7 +46,7 @@ local function full(ctx)
         group[#group + 1] = slider(ctx, display, width - 24)
     end
     return look.panel(ctx, { w = width + 28, look.group(group),
-        look.group{ w = width, hover = look.hover, onClick = "brightness settings",
+        look.group{ w = width, hover = look.hover, onClick = menu.choose("tr-brilho", "brightness settings"),
             look.text{ text = "Ajustes de Telas…", size = 13 } } })
 end
 

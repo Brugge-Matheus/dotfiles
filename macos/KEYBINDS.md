@@ -83,7 +83,7 @@ Passar o mouse mostra um resumo em todos os módulos, menos workspaces, relógio
 | Onde | Ação |
 |---|---|
 | Workspace | Vai até ela · **scroll:** anterior/próxima · dá para soltar uma janela em cima |
-| App aberto (ícone) | Foca a janela, mesmo em outra workspace |
+| App aberto (ícone) | Foca a janela, mesmo em outra workspace · **direito:** ir, fechar a janela ou encerrar o programa (também os que ficam em segundo plano) |
 | Spotify | Abre · **direito:** play/pause |
 | CPU, memória, temperatura, GPU | Abre o `btop` (o resumo traz núcleos, swap, disco, ventoinhas e os programas que mais usam) |
 | Brilho | Ajustes de Telas · **direito:** controle deslizante, um por tela · **scroll:** ajusta |
