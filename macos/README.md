@@ -1,7 +1,7 @@
 # 🍎 Desktop do Mac
 
 O mesmo desktop do Arch (Hyprland + Waybar) no MacBook M4 Pro, com o [OmniWM](https://github.com/OmniNull/OmniWM):
-janelas lado a lado, 10 workspaces, PiP, scratchpad e a barra "Terminal Refinado". Montado e testado com OmniWM 0.9.7 no macOS 27.2.
+janelas lado a lado, 10 workspaces, PiP, scratchpad e a barra "Terminal Refinado". Testado com OmniWM 0.9.8 (exige macOS 27) no macOS 27.2.
 
 - **Atalhos (tabela Arch ↔ Mac):** [`KEYBINDS.md`](KEYBINDS.md)
 - **Cores e fonte:** as mesmas de [`arch/THEME.md`](../arch/THEME.md)
@@ -93,9 +93,14 @@ wm.rule({ bundleId = "com.exemplo.app", layout = "float" })
 - **Rastro do cursor só enquanto você digita:** com um shader, o Ghostty redesenha a janela em foco sem parar (~50% de um núcleo, somando o
   desenho da tela) e não tem opção para evitar isso. O `medir-programas` pausa a animação após 4 s sem teclar nem clicar (~3%) e a religa na
   primeira tecla, gravando `~/.cache/ghostty-rastro.conf` e mandando o Ghostty reler a configuração. Sem o OmniWM aberto, anima sempre.
+  Na pausa, `cursor-text = #000000` avisa o shader para não desenhar nada; sem isso, um pedaço do rastro ficava ~0,6 s parado na tela
+  quando um programa movia o cursor sozinho.
 - **Sem Raycast:** apps, clipboard, busca e bloqueio estão no launcher.
 - **Sem SketchyBar:** na época havia um bug aberto com notch + barra de menus oculta no macOS 27.2.
-- **Início por LaunchAgent, não pelo "Start at Login" do app:** fica versionado. Use só um dos dois.
+- **Início por LaunchAgent, não pelo "Start at Login" do app:** fica versionado. Use só um dos dois. Ele abre ~3 s depois do login;
+  antes da senha não dá, porque o macOS só abre apps do usuário com a sessão iniciada.
+- **Aviso "foi baixado da internet":** depois de confirmado, não volta nos próximos logins. Pode aparecer de novo quando o Homebrew instalar
+  uma versão nova.
 
 ## Notch
 

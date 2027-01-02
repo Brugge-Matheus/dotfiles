@@ -146,7 +146,8 @@ def trail():
 
     def animate(p, on):
         with open(TRAIL_CONF, "w") as f:
-            f.write("custom-shader-animation = %s\n" % ("true" if on else "false"))
+            f.write("custom-shader-animation = true\n" if on else
+                    "custom-shader-animation = false\ncursor-text = #000000\n")       # preto puro: o shader nao desenha o rastro
         if p and is_ghostty(p):
             try:
                 os.kill(p, signal.SIGUSR2)

@@ -175,7 +175,11 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord){
 
     float baseProgress = iTime - iTimeCursorChange;
     
-    if (lineLength > minDist && baseProgress < DURATION - 0.001) {
+    // pausa do rastro no Mac (macos/launcher/bin/medir-programas): sem a animacao so sairia o primeiro quadro, e ele ficaria
+    // parado na tela. O sinal da pausa e cursor-text = #000000
+    bool paused = dot(iCursorText, vec3(1.0)) < 0.0001;
+
+    if (!paused && lineLength > minDist && baseProgress < DURATION - 0.001) {
         // defining corners of cursors
 
         // Y (Height) with TRAIL_THICKNESS
