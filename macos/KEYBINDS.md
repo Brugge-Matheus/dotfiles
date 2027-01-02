@@ -91,4 +91,4 @@ Passar o mouse mostra um resumo em todos os módulos, menos workspaces, relógio
 | Clima, bluetooth, Wi-Fi | Painel completo; outro clique fecha |
 | Bateria | Painel com os modos de energia: automático, economia e alto desempenho. Fica **laranja** com a economia ligada |
 | Relógio | Calendário |
-| Energia | Bloquear, sair, suspender, reiniciar, desligar |
+| Energia | Bloquear, sair, suspender (bloqueia antes), reiniciar, desligar |

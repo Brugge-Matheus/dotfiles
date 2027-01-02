@@ -2,7 +2,7 @@
 P="open x-apple.systempreferences:com.apple"
 ACTIONS=(
 "lock|Bloquear a tela agora||bloquear-tela"
-"suspend|Suspender|dormir|pmset sleepnow"
+"suspend|Suspender|bloqueia e dorme|suspender"
 "logout|Sair da sessão|o macOS pede confirmação|osascript -e 'tell application \"loginwindow\" to «event aevtlogo»'"
 "reboot|Reiniciar|o macOS pede confirmação|osascript -e 'tell application \"loginwindow\" to «event aevtrrst»'"
 "poweroff|Desligar|o macOS pede confirmação|osascript -e 'tell application \"loginwindow\" to «event aevtrsdn»'"

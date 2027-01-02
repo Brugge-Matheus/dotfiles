@@ -1,0 +1,6 @@
+#!/bin/sh
+# Bloqueia a tela e suspende. So suspender nao bastaria: o macOS so pede a senha depois do tempo definido em Ajustes > Tela
+# Bloqueada, e quem acordasse o Mac antes disso cairia direto na mesa.
+"$(dirname "$0")/bloquear-tela" || exit 1     # sem bloqueio, nao suspende
+sleep 1.5                                     # o mouse ainda se mexendo depois do clique cancelaria a suspensao
+exec /usr/bin/pmset sleepnow

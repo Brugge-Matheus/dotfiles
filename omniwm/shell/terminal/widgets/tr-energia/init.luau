@@ -3,7 +3,7 @@ local look = require("../lib/look")
 local ACTIONS = {
     { "\u{F023}", "Bloquear", "session lock" },
     { "\u{F08B}", "Sair", "session logout" },
-    { "\u{F186}", "Suspender", "session sleep" },
+    { "\u{F186}", "Suspender", function() omniwm.invokeFlexCommand("Suspender") end },
     { "\u{F021}", "Reiniciar", "session restart" },
     { "\u{F011}", "Desligar", "session shutdown" },
 }

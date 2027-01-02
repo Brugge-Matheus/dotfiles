@@ -48,6 +48,7 @@ bind("Comma", act.openApp("com.apple.systempreferences"))
 wm.command("Monitor do sistema", function() wm.launch(running("btop")) end, { fromWidgets = true })
 -- "open" tambem recria a janela quando o Spotify toca com ela fechada; openApp e "media open" so ativam o programa
 wm.command("Abrir Spotify", function() wm.launch({ "/usr/bin/open", "-b", "com.spotify.client" }) end, { fromWidgets = true })
+wm.command("Suspender", function() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/suspender" }) end, { fromWidgets = true })
 for mode, name in { [0] = "Automático", "Economia", "Alto desempenho" } do     -- painel da bateria
     wm.command("Modo de energia: " .. name, function()
         wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/modo-energia " .. mode })
