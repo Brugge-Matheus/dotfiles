@@ -218,3 +218,6 @@ vim.api.nvim_create_autocmd("FileType", {
 
 -- Arduino/ESP32 via arduino-cli (lua/arduino/init.lua) — atalhos em <leader>m
 require("arduino").setup()
+
+-- Menos CPU/bateria com varios nvims abertos: sem foco, os temporizadores dos plugins desaceleram
+require("config.idle").setup()
