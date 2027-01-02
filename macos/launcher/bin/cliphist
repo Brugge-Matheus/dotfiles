@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """cliphist -> historico de copias do OmniWM (o que o rofi/scripts/rofi-clip.sh usa: list, decode, delete, wipe).
+`cliphist preview ID` e so do Mac: o painel ao lado da lista no launcher, com a imagem ou o texto inteiro.
 
 O OmniWM grava tudo em ~/.local/state/omniwm, so neste Mac, e ja ignora o que os gerenciadores de senha marcam como
 secreto. Ele mantem o historico na memoria; para apagar de verdade e preciso desliga-lo um instante (historyEnabled no
@@ -105,6 +106,59 @@ def forget(ids):
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def preview(item):
+    """Imagem pelo protocolo grafico do kitty (o terminal do OmniWM e um Ghostty), ja no tamanho do painel do fzf"""
+    import fcntl, struct, tempfile, termios
+    print("\033_Ga=d,q=2\033\\", end="", flush=True)         # tira a imagem anterior: o fzf so apaga o texto
+    kind, data = content(item)
+    cols, rows = int(os.environ.get("FZF_PREVIEW_COLUMNS", 40)), int(os.environ.get("FZF_PREVIEW_LINES", 20))
+    when = time.strftime("%d/%m %H:%M", time.localtime(stamp(item)))
+    if item["kind"] != "image":
+        text = data[:20000].decode("utf-8", "replace") if kind == "text" or kind.startswith("public.utf8") else item["title"]
+        text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", text.replace("\r\n", "\n")).expandtabs(4)
+        print(f"{DIM}{when}{OFF}\n\n{text}")
+        return
+    cell = (10, 21)                # pixels de uma letra; o terminal diz o valor certo
+    try:
+        with open("/dev/tty") as tty:
+            h, w, x, y = struct.unpack("4H", fcntl.ioctl(tty, termios.TIOCGWINSZ, b"\0" * 8))
+        cell = (x / w, y / h) if x and y else cell
+    except (OSError, ZeroDivisionError):
+        pass
+    with tempfile.TemporaryDirectory() as tmp:             # nada fica em disco: o item pode ser apagado depois
+        src, png = tmp + "/a", tmp + "/b.png"
+        with open(src, "wb") as f:
+            f.write(data)
+        size = re.findall(r"pixel(?:Width|Height): (\d+)", sips("-g", "pixelWidth", "-g", "pixelHeight", src))
+        if len(size) != 2:
+            print("imagem ilegível")
+            return
+        width, height = map(int, size)
+        scale = min(cols * cell[0] / width, (rows - 2) * cell[1] / height, 1)      # nao amplia imagem pequena
+        sips("-s", "format", "png", "-z", str(max(1, round(height * scale))), str(max(1, round(width * scale))), src, "--out", png)
+        with open(png, "rb") as f:
+            b64 = base64.b64encode(f.read()).decode()
+    c, r = max(1, min(cols, round(width * scale / cell[0]))), max(1, min(rows - 2, round(height * scale / cell[1])))
+    chunks = [b64[i:i + 4096] for i in range(0, len(b64), 4096)]
+    out = ""
+    for n, chunk in enumerate(chunks):                     # q=2: sem resposta, que entraria como texto na busca
+        head = f"a=T,f=100,q=2,C=1,c={c},r={r}," if n == 0 else ""
+        out += f"\033_G{head}m={int(n < len(chunks) - 1)};{chunk}\033\\"
+    print(out + "\n" * (r + 1) + f"{DIM}{width}×{height} · {max(1, item['byteCount'] // 1024)} KiB · {when}{OFF}")
+
+
+DIM, OFF = "\033[38;2;138;138;143m", "\033[0m"
+
+
+def sips(*args):
+    return subprocess.run(["/usr/bin/sips", *args], capture_output=True, text=True).stdout
+
+
+def stamp(item):                   # data de Unix, ou da Apple (conta desde 2001)
+    t = item["lastCopiedAt"]
+    return t if t > 1.2e9 else t + 978307200
+
+
 cmd = sys.argv[1] if len(sys.argv) > 1 else ""
 if cmd == "list":
     hidden = gone()
@@ -124,6 +178,10 @@ elif cmd == "decode":
     if not item:
         sys.exit(1)
     sys.stdout.buffer.write(content(item)[1])
+elif cmd == "preview":
+    item = find(sys.argv[2]) if len(sys.argv) > 2 else None
+    if item:
+        preview(item)
 elif cmd == "delete":
     forget([line.split("\t")[0].strip() for line in sys.stdin if line.strip()])
 elif cmd == "wipe":
@@ -131,4 +189,4 @@ elif cmd == "wipe":
 elif cmd == "purge":
     purge()
 else:
-    sys.exit("uso: cliphist list|decode|delete|wipe")
+    sys.exit("uso: cliphist list|decode|delete|wipe|preview ID")

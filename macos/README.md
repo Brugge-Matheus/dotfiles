@@ -44,6 +44,7 @@ O macOS não deixa um script conceder permissões; esta parte é manual.
 | Monitoramento de Entrada | Sim | Perceber o Option esquerdo |
 | Gravação de Tela | Não | Animação da troca de workspace, miniaturas e prints. Não grava vídeo nem áudio |
 | Automação (Ghostty) | Para `SUPER + Q` / `Y` e o btop; outra para o app **Ghostty Nova Janela**, na primeira vez que ele abrir | Abrir janela nova no Ghostty que já está aberto |
+| Gravação de Áudio do Sistema | Não | Volume de cada programa no `SUPER + M` (sem ela, só o volume geral). Peça pelo próprio painel |
 | Bluetooth, Localização, Calendário | Não | Lista de dispositivos, nome do Wi-Fi e eventos nos painéis da barra |
 | Arquivos e Pastas (OmniWM) | Não | Navegar em Documentos, Mesa e Downloads pelo launcher |
 | Acesso Total ao Disco | **Não conceda** | Só serviria para os ícones do tray (`hiddenBar`, desligado) |
@@ -129,7 +130,7 @@ usuário (`--com-senha` desfaz). O `install.sh` não faz isso sozinho.
 ## Limites em relação ao Arch
 
 - Sem blur, sem borda em janela inativa e cantos no padrão do macOS.
-- Sem pseudo-tile, mixer por programa, tray e `SUPER + scroll`.
+- Sem pseudo-tile, tray e `SUPER + scroll`.
 - A tela cheia nativa (`SUPER + SHIFT + F`, botão verde, vídeo no navegador) cria uma mesa temporária.
 - Os Ajustes têm largura mínima, então a divisão ao lado deles não fica meio a meio.
 - A barra cobre os menus do app: use `SUPER + SHIFT + M`.

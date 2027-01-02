@@ -1,36 +1,16 @@
 #!/usr/bin/python3
 """Encerra o programa escolhido no botao direito dos apps da barra (widget tr-apps).
 
-Um clique na barra so consegue chamar um comando fixo, sem dizer o alvo. Entao o widget grava o alvo no omniwm.store e este script le
-do arquivo dele. O encerramento e o normal (como Cmd+Q): o programa ainda pode pedir para salvar.
+O encerramento e o normal (como Cmd+Q): o programa ainda pode pedir para salvar.
 """
-import glob, os, re, struct, subprocess, sys, time
+import os, subprocess, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+import alvo
 
-STORE = os.path.expanduser("~/.local/state/omniwm/shell/*.store")
 QUIT = """ObjC.import('AppKit'); function run(a) {
   const apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(a[0]);
   for (let i = 0; i < apps.count; i++) apps.objectAtIndex(i).terminate;
   return apps.count }"""
-
-
-def target(since):
-    """"bundle numero" gravado depois de since (o numero so muda o valor, para o arquivo ser sempre regravado)"""
-    for path in glob.glob(STORE):
-        if os.path.getmtime(path) < since:
-            continue
-        data = open(path, "rb").read()
-        at = data.find(b"encerrar\x04")     # chave, tipo texto, tamanho (4 bytes), texto
-        if at >= 0:
-            size, = struct.unpack_from("<I", data, at + 9)
-            m = re.fullmatch(rb"([A-Za-z0-9._-]+) \d+", data[at + 13:at + 13 + size])
-            if m:
-                return m[1].decode()
-
-
-start = time.time()
-while time.time() - start < 2:              # o OmniWM grava em segundo plano, um pouco depois do clique
-    bundle = target(start - 1.5)
-    if bundle:
-        sys.exit(subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", QUIT, bundle]).returncode)
-    time.sleep(0.05)
-sys.exit("nenhum programa escolhido")
+bundle = alvo.chosen("encerrar", r"[A-Za-z0-9._-]+")
+sys.exit(subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", QUIT, bundle]).returncode)

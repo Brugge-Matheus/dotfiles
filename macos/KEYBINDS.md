@@ -29,7 +29,7 @@ No Arch, a lista completa está em [`arch/KEYBINDS.md`](../arch/KEYBINDS.md).
 |---|---|---|
 | `SUPER + E` | Thunar | Finder |
 | `SUPER + L` | hyprlock | tela de bloqueio do macOS |
-| `SUPER + M` | mixer por programa | Ajustes de Som |
+| `SUPER + M` | mixer por programa (até 150%) | volume por programa, no painel da barra (até 100%): `← →` ajusta, `↑ ↓` escolhe, `Enter` silencia, `Esc` fecha |
 | `SUPER + W` / `,` | menus próprios | Ajustes de Imagem de Fundo / Ajustes |
 | `SUPER + SHIFT + F` | igual ao `SUPER + F` | tela cheia nativa (cria uma mesa temporária) |
 
@@ -70,7 +70,7 @@ repetir o atalho fecha. `Ctrl + J/K` andam pela lista e `Ctrl + D/U` pulam meia 
 | **Janelas** | App, PID, memória e workspace · Enter foca · `filtro >close`, `>term`, `>kill`, `>kill!` ou `>kill PID` |
 | **Calculadora** | `nome = expr`, `round(x, 2)`, tudo do `qalc` · Enter calcula e copia · `rm nome`, `clear`, `clear vars` · `Ctrl + X` apaga a linha |
 | **Tradutor** | Enter traduz para PT e EN (usa a internet) · `↑↓` e Enter copiam · `>clear` limpa o histórico |
-| **Copiados** | Textos e imagens copiados (sem miniatura) · Enter copia de volta e `Cmd + V` cola · `Ctrl + X` apaga o item · `>clear` apaga tudo · `>del texto` |
+| **Copiados** | Textos e imagens copiados, com a imagem ou o texto inteiro ao lado (`Shift + ↑/↓` rola) · Enter copia de volta e `Cmd + V` cola · `Ctrl + X` apaga o item · `>clear` apaga tudo · `>del texto` |
 
 Diferenças do rofi: o `>` roda com **Enter** (o fzf não reconhece `Ctrl + Enter`), na calculadora e no tradutor o texto vale sem `>`, e Enter
 sem texto usa a linha selecionada. ⚠️ No Mac, todas as janelas de um app são
@@ -88,7 +88,8 @@ Passar o mouse mostra um resumo em todos os módulos, menos workspaces, relógio
 | CPU, memória, temperatura, GPU | Abre o `btop` (o resumo traz núcleos, swap, disco, ventoinhas e os programas que mais usam) |
 | Brilho | Ajustes de Telas · **direito:** controle deslizante, um por tela · **scroll:** ajusta |
 | Volume | Muta · **direito:** painel de saída e volume · **scroll:** ±5% |
-| Clima, bluetooth, Wi-Fi | Painel completo; outro clique fecha |
+| Bluetooth | Lista de aparelhos: clique num deles para conectar ou desconectar |
+| Clima, Wi-Fi | Painel completo; outro clique fecha |
 | Bateria | Painel com os modos de energia: automático, economia e alto desempenho. Fica **laranja** com a economia ligada |
 | Relógio | Calendário |
 | Energia | Bloquear, sair, suspender (bloqueia antes), reiniciar, desligar |

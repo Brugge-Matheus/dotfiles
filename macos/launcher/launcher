@@ -44,7 +44,7 @@ tab_info() {   # define SCRIPT, ICON, NAME (campo de busca), TAB_NAME (barra de 
     trans) SCRIPT="$SCRIPTS/rofi-translate.sh"; ICON=$'\xef\x86\xab'; NAME="Texto para traduzir…"; TAB_NAME="Tradutor"
            HELP="Enter traduz para PT e EN · ↑↓ Enter copia · >clear limpa" ;;
     clip)  SCRIPT="$SCRIPTS/rofi-clip.sh";      ICON=$'\xef\x83\xaa'; NAME="Buscar no que foi copiado…"; TAB_NAME="Copiados"
-           HELP="Enter copia de volta · Ctrl+X apaga · >del texto · >clear apaga tudo" ;;
+           HELP="Enter copia · Ctrl+X apaga · >clear apaga tudo" ;;
     *) return 1 ;;
   esac
 }
@@ -91,13 +91,18 @@ SHOW="transform-header(cat '$RUN/msg'; echo ' ')+reload-sync(cat '$RUN/list')+cl
 DIM=$'\033[38;2;138;138;143m' GOLD=$'\033[38;2;214;168;74m' OFF=$'\033[0m'
 
 tabbar() {     # <aba>: todas as abas numa linha, de ponta a ponta, com o mesmo espaco entre elas
-  local t cols used=0 n=0 free gap bar="" color
+  local t cols used=0 n=0 free gap bar="" color name
   cols="${FZF_COLUMNS:-$(stty size </dev/tty 2>/dev/null | cut -d' ' -f2)}"
-  for t in $TABS; do tab_info "$t"; used=$((used + ${#TAB_NAME} + 3)); n=$((n + 1)); done
+  [ "$1" = clip ] && cols=$((${cols:-100} * 54 / 100))      # o painel ocupa o resto: as outras abas ficam so com o icone
+  for t in $TABS; do
+    tab_info "$t"; n=$((n + 1)); [ "$1" = clip ] && [ "$t" != clip ] && TAB_NAME=""
+    used=$((used + ${#TAB_NAME} + 3))
+  done
   free=$((${cols:-100} - 4 - used)); [ $free -lt $((n - 1)) ] && free=$((n - 1))
   for t in $TABS; do
     tab_info "$t"; n=$((n - 1)); color="$DIM"; [ "$t" = "$1" ] && color="$GOLD"
-    bar+="$color$ICON  $TAB_NAME$OFF"
+    name="$TAB_NAME"; [ "$1" = clip ] && [ "$t" != clip ] && name=""
+    bar+="$color$ICON  $name$OFF"
     [ $n -gt 0 ] && { gap=$((free / n)); free=$((free - gap)); bar+="$(printf '%*s' $gap '')"; }
   done
   printf '\n%s' "$bar"
@@ -111,9 +116,13 @@ render() {     # prepara campo de busca, dica e barra de abas; $RUN/list ja pron
   printf '%s  ' "$ICON" > "$RUN/prompt"; printf '%s' "$NAME" > "$RUN/ghost"
 }
 
+# painel ao lado da lista, so em Copiados: a imagem ou o texto inteiro
+panel() { [ "$1" = clip ] && echo "right,46%,border-left,wrap" || echo "hidden"; }
+
 switch() {     # <aba> [retv]
+  [ "$(cat "$RUN/tab" 2>/dev/null)" = clip ] && { printf '\033_Ga=d,q=2\033\\' > /dev/tty; } 2>/dev/null   # tira a imagem do painel
   echo "$1" > "$RUN/tab"; call "$1" "${2:-0}" "" ""; render "$1"
-  echo "transform-prompt(cat '$RUN/prompt')+transform-ghost(cat '$RUN/ghost')+transform-footer(cat '$RUN/footer')+$SHOW"
+  echo "transform-prompt(cat '$RUN/prompt')+transform-ghost(cat '$RUN/ghost')+transform-footer(cat '$RUN/footer')+change-preview-window($(panel "$1"))+$SHOW"
 }
 
 act() {        # <retv> <info> <texto>: resultado vira acoes do fzf
@@ -193,6 +202,8 @@ while :; do   # se o fzf cair, volta; fechar o terminal encerra tudo
     --color 'bg:#0b0b0c,fg:#e7e7e6,query:#e7e7e6,prompt:#d6a84a,pointer:#d6a84a,header:#eac884' \
     --color 'border:#30303a,footer:#55555a,ghost:#55555a' \
     --color 'bg+:#16161a,fg+:#eac884,gutter:#0b0b0c,hl:#d6a84a,hl+:#d6a84a,scrollbar:#30303a' \
+    --preview "cliphist preview {1}" --preview-window "$(panel "$tab")" \
+    --bind "shift-down:preview-half-page-down,shift-up:preview-half-page-up" \
     --bind "start,resize:transform-footer('$SELF' --tabbar)" \
     --bind "change:transform-search($filter)" \
     --bind "tab:transform('$SELF' --cycle next),shift-tab:transform('$SELF' --cycle prev)" \

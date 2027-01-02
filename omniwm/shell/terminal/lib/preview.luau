@@ -33,6 +33,17 @@ function preview.full(ctx)
     end)
 end
 
+-- abrir e fechar por atalho (fora do mouse), seja qual for o estado atual
+function preview.show(ctx)
+    local state = ctx.state
+    ask(state, function(open) state.full = true; if not open then toggle(state) end end)
+end
+function preview.check(ctx, answer: (boolean) -> ()) ask(ctx.state, answer) end
+function preview.hide(ctx)
+    local state = ctx.state
+    ask(state, function(open) state.full = false; if open then toggle(state) end end)
+end
+
 -- id: nome do widget; item: o que o render devolve
 function preview.attach(ctx, id: string, item)
     local state = ctx.state

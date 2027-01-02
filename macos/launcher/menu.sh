@@ -25,7 +25,7 @@ ITEMS=(
 'scratch|\xef\x8b\x92|Scratchpad|Option + S|omniwmctl command scratchpad toggle 1'
 'menus|\xef\x83\x89|Menus do app ativo|Option + Shift + M|omniwmctl command open-menu-anywhere'
 'lock|\xef\x80\xa3|Bloquear a tela|Option + L|bloquear-tela'
-'sound|\xef\x80\xa8|Ajustes de som|Option + M|open x-apple.systempreferences:com.apple.Sound-Settings.extension'
+'sound|\xef\x80\xa8|Ajustes de som||open x-apple.systempreferences:com.apple.Sound-Settings.extension'
 'wall|\xef\x80\xbe|Trocar wallpaper|Option + W|open x-apple.systempreferences:com.apple.Wallpaper-Settings.extension'
 'prefs|\xef\x80\x93|Ajustes do Mac|Option + ,|open -b com.apple.systempreferences'
 )

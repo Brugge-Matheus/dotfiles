@@ -40,15 +40,48 @@ bind("T", launcher("trans"))                             -- tradutor PT/EN
 bind("Shift+E", launcher("files"))                       -- navegar entre pastas
 bind("Shift+V", launcher("clip"))                        -- area de transferencia
 bind("L", shell(LAUNCHER .. "bin/bloquear-tela"))
-bind("M", openUrl("x-apple.systempreferences:com.apple.Sound-Settings.extension"))         -- sem mixer por programa no macOS
 bind("W", openUrl("x-apple.systempreferences:com.apple.Wallpaper-Settings.extension"))
 bind("Comma", act.openApp("com.apple.systempreferences"))
+
+-- Volume por programa (o rofi-mixer.py do Arch): painel da barra (widgets/tr-volume) comandado por um modo de teclado (submap), que
+-- so existe enquanto ele esta aberto. Sai com Esc (do OmniWM), M, clique fora ou sozinho, para nao prender as setas e o Enter.
+local MIXER_IDLE = 8                                     -- segundos sem tecla ate fechar
+local mixerMode, mixerOpen, mixerTurn = wm.keymap.mode("mixer"), false, 0
+local function mixer(value: string) wm.dispatch("shell", "trigger", "tr-volume", "mixer", value) end
+local function closeMixer() wm.dispatch(cmd.exitKeyboardMode()) end
+local function keepMixer()
+    mixerTurn += 1
+    local turn = mixerTurn
+    wm.timer({ afterSeconds = MIXER_IDLE }, function() if mixerOpen and turn == mixerTurn then closeMixer() end end)
+end
+-- um clique fora fecha o painel sem avisar: enquanto o modo dura, o painel confere e, se ja fechou, sai do modo
+local function watchMixer()
+    wm.timer({ afterSeconds = 1 }, function() if mixerOpen then mixer("check"); watchMixer() end end)
+end
+bind("M", mixerMode)
+wm.on("keybinds.submap", function(event)
+    if event.name == "mixer" then
+        mixerOpen = true
+        mixer("open")
+        keepMixer()
+        watchMixer()
+    elseif mixerOpen then
+        mixerOpen = false
+        mixer("close")
+    end
+end)
+for key, item in { ["Up Arrow"] = { "up", "programa anterior" }, ["Down Arrow"] = { "down", "próximo programa" },
+    ["Left Arrow"] = { "left", "diminui" }, ["Right Arrow"] = { "right", "aumenta" }, Return = { "mute", "silencia" } } do
+    wm.keymap.set(key, function() mixer(item[1]); keepMixer() end, { mode = "mixer", label = item[2], repeatWhileHeld = item[1] ~= "mute" })
+end
+wm.keymap.set("M", closeMixer, { mode = "mixer", label = "fecha" })
 
 -- usados pelos cliques da barra (shell/terminal/widgets) e tambem visiveis na paleta de comandos
 wm.command("Monitor do sistema", function() wm.launch(running("btop")) end, { fromWidgets = true })
 -- "open" tambem recria a janela quando o Spotify toca com ela fechada; openApp e "media open" so ativam o programa
 wm.command("Abrir Spotify", function() wm.launch({ "/usr/bin/open", "-b", "com.spotify.client" }) end, { fromWidgets = true })
 wm.command("Encerrar programa da barra", function() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/encerrar" }) end, { fromWidgets = true })
+wm.command("Conectar Bluetooth da barra", function() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/bluetooth" }) end, { fromWidgets = true })
 wm.command("Suspender", function() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/suspender" }) end, { fromWidgets = true })
 for mode, name in { [0] = "Automático", "Economia", "Alto desempenho" } do     -- painel da bateria
     wm.command("Modo de energia: " .. name, function()
