@@ -90,6 +90,9 @@ wm.rule({ bundleId = "com.exemplo.app", layout = "float" })
   copiada de outro lugar entra. Apagar desliga o histórico por ~3 s (o que for copiado nesse intervalo não é guardado).
 - **Ghostty pelo Raycast/Spotlight:** abra **Ghostty Nova Janela** (o `install.sh` cria em `~/Applications`). O app Ghostty só ativa a
   janela que já existe; na aba Apps do launcher, "Ghostty" já abre uma nova.
+- **Rastro do cursor só enquanto você digita:** com um shader, o Ghostty redesenha a janela em foco sem parar (~50% de um núcleo, somando o
+  desenho da tela) e não tem opção para evitar isso. O `medir-programas` pausa a animação após 4 s sem teclar nem clicar (~3%) e a religa na
+  primeira tecla, gravando `~/.cache/ghostty-rastro.conf` e mandando o Ghostty reler a configuração. Sem o OmniWM aberto, anima sempre.
 - **Sem Raycast:** apps, clipboard, busca e bloqueio estão no launcher.
 - **Sem SketchyBar:** na época havia um bug aberto com notch + barra de menus oculta no macOS 27.2.
 - **Início por LaunchAgent, não pelo "Start at Login" do app:** fica versionado. Use só um dos dois.

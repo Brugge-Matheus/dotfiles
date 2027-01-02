@@ -5,8 +5,10 @@ medir-programas            fica rodando (o init.luau do OmniWM inicia): mede so 
 medir-programas cpu|gpu    mede uma vez e mostra, para conferir
 Mesma ideia da waybar (cpu-status.py/gpu-status.py): processos do mesmo programa somados, na escala da maquina inteira.
 Nao precisa de sudo.
+
+Enquanto fica rodando, tambem cuida do rastro do cursor do Ghostty (trail): ver a funcao.
 """
-import ctypes, fcntl, json, os, re, socket, subprocess, sys, time
+import atexit, ctypes, fcntl, json, os, re, signal, socket, subprocess, sys, threading, time
 
 TOP, EVERY = 6, 2           # programas na lista; segundos entre medidas
 BAR = 34                    # altura da barra, em pontos
@@ -116,12 +118,66 @@ def address():
             return ""
 
 
+TRAIL_CONF = os.path.expanduser("~/.cache/ghostty-rastro.conf")     # lido no fim do ghostty/macos.conf
+TRAIL_IDLE = 4                                                      # segundos sem teclar ou clicar ate pausar
+
+
+def trail():
+    """Rastro do cursor do Ghostty so enquanto voce digita. Com um shader ele redesenha a janela em foco sem parar, mesmo com
+    o cursor quieto (~50% de um nucleo, somando o WindowServer; ~7% sem animar), e nao tem opcao para isso (discussao 8818 do
+    projeto). Aqui a animacao e desligada na pausa e religada na primeira tecla: o Ghostty rele a configuracao com SIGUSR2."""
+    lib = ctypes.CDLL("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices")
+    libc = ctypes.CDLL(None)
+    since = lib.CGEventSourceSecondsSinceLastEventType
+    since.restype, since.argtypes = ctypes.c_double, [ctypes.c_int32, ctypes.c_uint32]
+    psn, pid, name = (ctypes.c_uint32 * 2)(), ctypes.c_int(0), ctypes.create_string_buffer(256)
+    animated = last = None                  # pid do Ghostty que esta animando; ultimo que recebeu o sinal
+
+    def is_ghostty(p):                      # o sinal encerraria qualquer outro programa
+        name.value = b""
+        libc.proc_name(p, name, 256)
+        return name.value == b"ghostty"
+
+    def front():
+        pid.value = 0
+        if lib.GetFrontProcess(psn) == 0:
+            lib.GetProcessPID(psn, ctypes.byref(pid))
+        return pid.value if pid.value > 0 and is_ghostty(pid.value) else None
+
+    def animate(p, on):
+        with open(TRAIL_CONF, "w") as f:
+            f.write("custom-shader-animation = %s\n" % ("true" if on else "false"))
+        if p and is_ghostty(p):
+            try:
+                os.kill(p, signal.SIGUSR2)
+            except OSError:
+                pass
+
+    atexit.register(lambda: animate(last, True))        # sem este script, volta ao normal do Ghostty
+    started = time.monotonic()
+    while True:
+        idle = min(since(0, 10), since(0, 1))           # tecla, clique
+        if idle < TRAIL_IDLE:
+            p = front() if idle < 1 else None
+            if p and p != animated:
+                animate(p, True)
+                animated = last = p
+        elif animated or (started and time.monotonic() - started > TRAIL_IDLE):
+            p = animated or front()
+            if p:
+                animate(p, False)
+                animated, started, last = None, None, p
+        time.sleep(0.15 if animated is None and idle < 60 else 0.5)
+
+
 def watch():
     lock = open(os.path.join(os.environ.get("TMPDIR", "/tmp"), "medir-programas.lock"), "w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         return                              # ja ha uma copia (o init.luau e recarregado a cada edicao)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit())        # para o atexit do trail rodar
+    threading.Thread(target=trail, daemon=True).start()
     parent, on_bar, old = os.getppid(), pointer(), None
     edited = os.path.getmtime(__file__)
     while os.getppid() == parent:
