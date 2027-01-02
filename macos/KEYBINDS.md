@@ -17,6 +17,7 @@ No Arch, a lista completa está em [`arch/KEYBINDS.md`](../arch/KEYBINDS.md).
 | `SUPER + S` / `SHIFT + S` | Mostrar o scratchpad / mandar a janela para ele |
 | `SUPER + O` / `SHIFT + O` / `CTRL + O` | PiP / próximo canto / fixar em todas as workspaces |
 | `SUPER + botão esquerdo` / `direito` | Arrastar / redimensionar janela |
+| No trackpad, para redimensionar | `SUPER` + pressionar com **dois dedos** e arrastar sem soltar; ou arrastar a borda entre as janelas, sem `SUPER` |
 | 3 dedos para os lados | Trocar de workspace |
 | `SUPER + Y` | Yazi |
 | `SUPER + Espaço` | Launcher, na aba Apps (ver [Launcher](#launcher)) |
@@ -83,7 +84,8 @@ Passar o mouse mostra um resumo em todos os módulos, menos workspaces, relógio
 | Onde | Ação |
 |---|---|
 | Workspace | Vai até ela · **scroll:** anterior/próxima · dá para soltar uma janela em cima |
-| App aberto (ícone) | Foca a janela, mesmo em outra workspace · **direito:** ir, fechar a janela ou encerrar o programa (também os que ficam em segundo plano) |
+| App aberto (ícone) | Foca a janela, mesmo em outra workspace · **direito:** ir, fechar a janela ou encerrar o programa |
+| App com um ponto embaixo | Está aberto sem janela (Discord, Steam…), como no tray do Arch: clique abre · **direito:** abrir ou encerrar |
 | Spotify | Abre · **direito:** play/pause |
 | CPU, memória, temperatura, GPU | Abre o `btop` (o resumo traz núcleos, swap, disco, ventoinhas e os programas que mais usam) |
 | Brilho | Ajustes de Telas · **direito:** controle deslizante, um por tela · **scroll:** ajusta |

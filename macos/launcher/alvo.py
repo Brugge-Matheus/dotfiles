@@ -1,4 +1,4 @@
-"""Alvo de um clique na barra, para os scripts de bin/ (encerrar, bluetooth).
+"""Alvo de um clique na barra, para os scripts de bin/ (programa, bluetooth).
 
 Um clique na barra so consegue chamar um comando fixo, sem argumentos. Entao o widget grava o alvo no omniwm.store, na forma
 "alvo numero" (o numero so muda o valor, para o arquivo ser sempre regravado), e o script le do arquivo dele.

@@ -130,9 +130,12 @@ usuário (`--com-senha` desfaz). O `install.sh` não faz isso sozinho.
 ## Limites em relação ao Arch
 
 - Sem blur, sem borda em janela inativa e cantos no padrão do macOS.
-- Sem pseudo-tile, tray e `SUPER + scroll`.
+- Sem pseudo-tile e `SUPER + scroll`. O tray só mostra programas com ícone no Dock; os que vivem apenas na barra de menus não aparecem.
+- **Steam:** a janela é de um programa auxiliar e tem botões próprios, que o macOS não reconhece. O `SUPER + C` clica no vermelho dela (`bin/programa close`).
+  Se um dia parar de fechar, a Steam mudou o botão de lugar.
 - A tela cheia nativa (`SUPER + SHIFT + F`, botão verde, vídeo no navegador) cria uma mesa temporária.
-- Os Ajustes têm largura mínima, então a divisão ao lado deles não fica meio a meio.
+- Alguns programas têm largura mínima, e a divisão ao lado deles não fica meio a meio: Ajustes, Steam (1010 pontos; a tela tem 1512) e Discord
+  (800; eram 940, o `install.sh` diminui no `settings.json` dele, e abaixo de 800 ele mesmo não deixa).
 - A barra cobre os menus do app: use `SUPER + SHIFT + M`.
 - O clima envia o nome da cidade ao Open-Meteo.
 

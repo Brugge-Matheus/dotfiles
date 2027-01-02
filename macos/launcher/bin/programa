@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+"""Acoes nos programas da barra (widget tr-apps).
+
+programa open|quit|close BUNDLE     sem argumentos: o que foi clicado na barra
+programa list                       manda para a barra os programas abertos (ela marca com um ponto os que nao tem janela) e os ocultos
+  open    abre ou traz a janela de volta
+  quit    encerramento normal (como Cmd+Q): o programa ainda pode pedir para salvar
+  close   fecha a janela da frente de quem desenha os proprios botoes (Steam): o macOS nao os reconhece, entao clica no vermelho
+"""
+import json, os, subprocess, sys, time
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+import alvo
+
+CLI = "/opt/homebrew/bin/omniwmctl"
+# quem nao precisa aparecer: Finder (sempre aberto), Spotify (tem modulo proprio) e o Python do medir-programas
+SKIP = ["com.apple.finder", "com.spotify.client", "com.apple.python3", "com.barut.OmniWM"]
+LIST = """ObjC.import('AppKit'); function run() {
+  const all = $.NSWorkspace.sharedWorkspace.runningApplications, found = [];
+  for (let i = 0; i < all.count; i++) { const a = all.objectAtIndex(i);
+    if (a.activationPolicy == 0 && !a.bundleIdentifier.isNil()) found.push([a.bundleIdentifier.js, a.localizedName.js, a.hidden]) }
+  return JSON.stringify(found) }"""
+QUIT = """ObjC.import('AppKit'); function run(a) {
+  const apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(a[0]);
+  for (let i = 0; i < apps.count; i++) apps.objectAtIndex(i).terminate;
+  return apps.count }"""
+# a janela da frente tem de ser dele; depois o ponteiro volta para onde estava
+CLOSE = """ObjC.import('AppKit'); ObjC.import('CoreGraphics'); function run(a) {
+  const apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(a[0]), pids = [];
+  for (let i = 0; i < apps.count; i++) pids.push(apps.objectAtIndex(i).processIdentifier);
+  const list = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1 | 16, 0)));
+  const w = list.find(w => w.kCGWindowLayer == 0 && w.kCGWindowBounds.Height > 60 && w.kCGWindowBounds.Width > 60);
+  if (!w || !pids.includes(w.kCGWindowOwnerPID)) return 'a janela da frente nao e dele';
+  const back = $.CGEventGetLocation($.CGEventCreate(null)), p = $.CGPointMake(w.kCGWindowBounds.X + 19, w.kCGWindowBounds.Y + 17);
+  for (const [kind, wait] of [[5, .05], [1, .05], [2, .05]]) {
+    const e = $.CGEventCreateMouseEvent(null, kind, p, 0); $.CGEventSetFlags(e, 0); $.CGEventPost(0, e); delay(wait) }
+  $.CGWarpMouseCursorPosition(back) }"""
+
+
+def script(source, *args):
+    return subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", source, *args], capture_output=True, text=True).stdout.strip()
+
+
+words = sys.argv[1:] or alvo.chosen("programa", r"(?:open|quit|close) [A-Za-z0-9._-]+").split()
+if words == ["list"]:
+    apps = sorted(json.loads(script(LIST) or "[]"), key=lambda a: a[1].lower())
+    # fechar a janela do Discord so o oculta, e o OmniWM continua contando a janela na workspace dela
+    data = json.dumps({"open": [a[:2] for a in apps if a[0] not in SKIP], "hidden": {a[0]: True for a in apps if a[2]}}, ensure_ascii=False)
+    for widget in ("tr-apps", "tr-workspaces"):
+        subprocess.run([CLI, "shell", "trigger", widget, "abertos", data], capture_output=True)
+elif len(words) == 2 and words[0] == "open":
+    subprocess.run(["/usr/bin/open", "-b", words[1]])
+elif len(words) == 2 and words[0] in ("quit", "close"):
+    if words[0] == "close" and len(sys.argv) == 1:         # pelo menu da barra: a janela pode estar em outra workspace
+        query = subprocess.run([CLI, "query", "windows"], capture_output=True, text=True).stdout
+        found = [w["id"] for w in json.loads(query)["result"]["payload"]["windows"] if w["app"]["bundleId"] == words[1]]
+        if found:
+            subprocess.run([CLI, "window", "focus", found[0]], capture_output=True)
+            time.sleep(0.6)
+    print(script(QUIT if words[0] == "quit" else CLOSE, words[1]))
+else:
+    sys.exit(__doc__)

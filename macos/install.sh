@@ -171,6 +171,31 @@ else
   rm -rf "$new_tmp"
 fi
 
+# O Discord nao aceita menos de 940 pontos de largura (a tela tem 1512). Com outro minimo no settings.json ele aceita 800, que
+# impoe sozinho ao rodar: quase meia tela (745). Ele regrava o arquivo enquanto esta aberto, entao so muda com ele fechado.
+DISCORD_CONF="$HOME/Library/Application Support/discord/settings.json"
+if [ -f "$DISCORD_CONF" ]; then
+  if [ "$(/usr/bin/plutil -extract MIN_WIDTH raw "$DISCORD_CONF" 2>/dev/null)" = 400 ]; then
+    log_ok "Discord já aceita a largura menor."
+  elif pgrep -xq Discord; then
+    log_warn "Encerre o Discord por completo e rode de novo, para ele aceitar uma largura menor."
+  elif /usr/bin/python3 - "$DISCORD_CONF" <<'PY'
+import json, os, sys
+path = sys.argv[1]
+with open(path) as f:
+    conf = json.load(f)
+conf.update(MIN_WIDTH=400, MIN_HEIGHT=300)
+with open(path + ".tmp", "w") as f:
+    json.dump(conf, f, indent=2)
+os.replace(path + ".tmp", path)
+PY
+  then
+    changed "Discord: largura mínima menor (800), para dividir quase ao meio."
+  else
+    fail "Falha ao ajustar: $DISCORD_CONF"
+  fi
+fi
+
 # a barra so enxerga fontes que estejam na pasta dela
 for weight in Regular SemiBold Bold; do
   font="$HOME/Library/Fonts/JetBrainsMonoNerdFont-$weight.ttf"

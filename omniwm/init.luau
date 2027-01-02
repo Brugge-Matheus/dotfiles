@@ -80,7 +80,14 @@ wm.keymap.set("M", closeMixer, { mode = "mixer", label = "fecha" })
 wm.command("Monitor do sistema", function() wm.launch(running("btop")) end, { fromWidgets = true })
 -- "open" tambem recria a janela quando o Spotify toca com ela fechada; openApp e "media open" so ativam o programa
 wm.command("Abrir Spotify", function() wm.launch({ "/usr/bin/open", "-b", "com.spotify.client" }) end, { fromWidgets = true })
-wm.command("Encerrar programa da barra", function() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/encerrar" }) end, { fromWidgets = true })
+wm.command("Programa da barra", function() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/programa" }) end, { fromWidgets = true })
+-- programas abertos, para a barra mostrar tambem os que estao sem janela (widgets/tr-apps)
+local function listApps() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/programa list" }) end
+wm.timer({ afterSeconds = 2 }, listApps)
+wm.on("app.launched", listApps)
+wm.on("app.quit", listApps)
+wm.on("app.hidden", listApps)
+wm.on("app.shown", listApps)
 wm.command("Conectar Bluetooth da barra", function() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/bluetooth" }) end, { fromWidgets = true })
 wm.command("Suspender", function() wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/suspender" }) end, { fromWidgets = true })
 for mode, name in { [0] = "Automático", "Economia", "Alto desempenho" } do     -- painel da bateria
@@ -105,7 +112,17 @@ bind("Control+Shift+P", shot("window"))    -- janela: clique nela (no Hyprland e
 -- ---------------------------------------------------------------------------
 -- Janelas
 -- ---------------------------------------------------------------------------
-bind("C", cmd.closeFocusedWindow())
+-- a Steam desenha os proprios botoes e o macOS nao sabe fecha-la: o bin/programa clica no vermelho
+local STEAM = "com.valvesoftware.steam.helper"
+wm.keymap.set(SUPER .. "+C", function(ctx: ConfigContext)
+    for _, window in ctx.windows or {} do
+        if window.id == ctx.windowId and window.bundleId == STEAM then
+            wm.launch({ "/bin/sh", "-c", "exec " .. LAUNCHER .. "bin/programa close " .. STEAM })
+            return
+        end
+    end
+    wm.dispatch(cmd.closeFocusedWindow())
+end, { reads = { "windows" } })
 bind("V", cmd.toggleFullscreen())
 bind("F", cmd.toggleFullscreen())
 bind("Shift+F", cmd.toggleNativeFullscreen())      -- tela cheia do macOS (cobre tambem a barra de menus)
